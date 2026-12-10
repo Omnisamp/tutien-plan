@@ -1,0 +1,53 @@
+# Kênh Báo Cáo Plugin: LeDatHideName (server1_7943d656)
+
+- **Mã kênh (Unit ID)**: `ledathidename`
+- **Loại**: `plugin_dir_and_jar` | **JAR**: `LeDatHideName-2.0.0-folia1.jar`
+- **Nhóm chức năng**: Quản lý danh tính, ẩn danh và biệt danh người chơi (Nick và HideName)
+- **Trạng thái**: Đang bật động cơ Nick V2 và PacketEvents (nick-v2.enabled: true, deep-profile: true), lưu trữ SQLite cục bộ, phạm vi GLOBAL. Tuy nhiên file JAR bị lỗi đọc descriptor (unpack requires a buffer of 32 bytes), còn nhiều thông số mặc định chưa tùy biến cho server Tu Tiên và còn lỗi dịch thuật trong file ngôn ngữ.
+
+## 1. Vai Trò & Tóm Tắt
+LeDatHideName (LeDatHideName-2.0.0-folia1.jar) là plugin ẩn danh và giả lập danh tính theo phong cách Hypixel (Nick V2) trên nền tảng Purpur/Folia 1.21.11. Plugin sử dụng PacketEvents để viết lại hồ sơ người chơi ở tầng gói tin, kết hợp với TAB, LuckPerms và SkinsRestorer để che giấu tên thật, đổi bậc rank hiển thị và đổi trang phục, đồng thời lưu lịch sử vào SQLite cục bộ cho mục đích kiểm duyệt.
+
+## 2. Dùng Cho Việc Gì Trong Gameplay
+Trên server Tu Tiên / MMORPG Purpur 1.21.11, LeDatHideName giúp người chơi cấp cao (VIP), streamer hoặc quản trị viên che giấu danh tính thật (tên hiển thị, bậc rank và skin nhân vật) khi tham gia hoạt động PvP, săn boss, cày cuốc hoặc di chuyển ngoài khu vực an toàn để tránh bị nhận diện, quấy rối hay nhắm mục tiêu (target/stream-sniping). Đồng thời, plugin vẫn giúp đội ngũ quản trị viên giữ quyền kiểm soát công bằng bằng cách tra cứu ngược tên thật qua lệnh /ledathide realname và theo dõi lịch sử đổi tên phân trang trong cơ sở dữ liệu SQLite.
+
+## 3. Tính Năng & Cấu Hình Thực Tế Đang Chạy
+- Động cơ Nick V2 và PacketEvents (nick-v2.enabled: true, presentation.deep-profile: true): can thiệp sâu ở tầng gói tin (PlayerInfo), yêu cầu hồ sơ hợp lệ (required.profile: true, required.skin: false), tự động phân chia quyền ghi cho tablist, nametag và scoreboard-team ở chế độ AUTO, thử lại tối đa 3 lần sau mỗi 10 tick và ngắt nếu phát hiện xung đột (fail-on-conflict: true).
+- Lưu trữ SQLite cục bộ (database.mode: local, table-namespace: ledat_hidename): thời gian chờ khóa busy-timeout-ms là 5000, giữ chỗ đặt trước tên tạm 300 giây, bộ đệm tên đã biết tối đa 50000 mục và tải trước 25000 mục, hỗ trợ lịch sử đổi biệt danh phân trang SQL (8 mục/trang, tối đa 25 mục/trang).
+- Phạm vi hoạt động (scope.mode: GLOBAL): áp dụng toàn server, danh sách cho phép allowed-worlds để trống, danh sách cấm disabled-worlds chỉ có giá trị mặc định disabled_world, giữ nguyên hoặc xử lý khi đổi thế giới theo cờ disable-on-disabled-world-change: true và reapply-on-world-change: true.
+- Bộ tạo biệt danh (nickname): cấm tự đặt tên tùy chỉnh (allow-custom: false), độ dài 3 đến 16 ký tự theo mẫu ^[A-Za-z0-9_]+$, chặn tên thật đã biết (block-known-real-names: true), bảo lưu 7 tên hệ thống/quản trị (Console, Server, Admin, Owner, LeDat, Helper, Moderator). Hỗ trợ 4 kiểu sinh tên theo thứ tự: CURATED_POOL (24 tên có sẵn), WORD_COMBINATION (16 tiền tố ghép với 16 hậu tố), RANDOM_ALPHANUMERIC (8 đến 12 ký tự ngẫu nhiên) và LEGACY_NUMBER (Player_ kèm số từ 1000 đến 9999). Hạn mức đổi tên (quota) đang tắt.
+- Giao diện thiết lập Nick V2 (nick-ui.enabled: true): sử dụng provider BOOK (có bật cờ native-dialog.enabled: true và book.enabled: true), tối đa 6 nút mỗi trang sách, thời gian hết hạn phiên 180 giây, dọn dẹp mỗi 30 giây.
+- Hệ thống bậc giả (nick-ranks.enabled: true): mặc định là default, tự động quét nhóm LuckPerms (auto-discover: true) và loại trừ 28 mẫu nhóm staff/media (staff*, admin*, owner*, mod*, helper*, dev*, builder*, media*, youtube*, tiktok*, tester*...), kèm 11 bậc định nghĩa sẵn từ default đến vip10.
+- Cơ chế ẩn danh và skin tương thích V1 (settings, identity, skin): mặc định tạo tên kiểu NUMBER (Player_1000 đến Player_9999), cooldown lệnh 3 giây, delay áp dụng 10 tick, tự khôi phục khi thoát/tắt plugin, bật skin giả chế độ RANDOM với cache 1800 giây (dương) và 30 giây (âm), tối đa 2048 mục.
+- Đa ngôn ngữ (language): hỗ trợ 3 ngôn ngữ vi_VN (mặc định và fallback), en_US, zh_CN với định dạng MiniMessage và no-italic: true. Hiệu năng giới hạn 500 người xem mỗi chủ thể, khôi phục theo lô 10 người/tick và tắt tính năng tự động áp dụng lại định kỳ (periodic-reapply.enabled: false).
+
+## 4. Lệnh & Quyền Chính
+- Lệnh người chơi (Nick V2): /nick (mở sách thiết lập biệt danh phong cách Hypixel), /nick random (bật nhanh biệt danh ngẫu nhiên), /nick reuse (dùng lại biệt danh, rank và skin gần nhất), /nick set <ten> (đặt biệt danh tùy chỉnh), /nick rank <rank> (đổi nhanh bậc hiển thị giả), /nick skin <skin> (đổi nhanh trang phục giả), /unnick hoặc /nick reset (tắt biệt danh và khôi phục tên thật).
+- Lệnh tương thích cũ (V1): /hide, /hide on|off (bật/tắt chế độ ẩn danh cũ, đã đánh dấu deprecated khi bật Nick V2), /ledathide type <number|text|obfuscated> (đổi kiểu tên giả).
+- Lệnh quản trị và chẩn đoán: /ledathide help (xem hướng dẫn), /ledathide reload (tải lại cấu hình và ngôn ngữ), /ledathide hooks hoặc /ledathide doctor (xem chẩn đoán kết nối PacketEvents, TAB, LuckPerms, SkinsRestorer, LeDatCosmetics, lưu trữ SQLite và quyền kiểm soát kênh), /ledathide refresh <player|all> (làm mới bảng tên và trang phục), /ledathide realname <ten_gia> (tra cứu tên thật và UUID của người đang ẩn danh), /ledathide status|hide|unhide <player> (kiểm tra trạng thái hoặc bật/tắt ẩn danh, lưu ý luồng force-hide V1 bị khóa khi Nick V2 bật).
+- Quyền hạn (Permissions) trong config.yml: ledathide.use (sử dụng ẩn danh cơ bản), ledathide.type (chọn kiểu tên giả V1), ledathide.admin (quản trị plugin), ledathide.reload (tải lại cấu hình), ledathide.bypass (miễn trừ bị ẩn danh), ledathide.seerealname (xem tên thật qua lệnh và kênh STAFF_LOOKUP), ledathide.quota.bypass (bỏ qua giới hạn đổi tên), ledathide.rank.vip1 đến ledathide.rank.vip10 (chọn bậc hiển thị giả VIP 1 đến VIP 10).
+
+## 5. Chi Tiết Vật Phẩm / Rương / Menu / Dữ Liệu Cấu Hình
+- Không có vật phẩm (items), rương thưởng (crates), tỷ lệ rơi đồ, quái vật (mobs) hay cửa hàng (shop) trong dữ liệu cấu hình của plugin này.
+- Giao diện Sách thiết lập biệt danh (nick-ui, tối đa 6 nút mỗi trang) gồm 4 màn hình: 1. Tổng quan (overview): hiện trạng thái, bản xem trước và 4 nút Thiết lập biệt danh, Ngẫu nhiên nhanh, Dùng lại tên cũ, Tắt biệt danh. 2. Bước 1 Chọn Rank (Choose Fake Rank): liệt kê 11 bậc cấu hình sẵn gồm default (weight 0), vip1 (màu xanh lá, weight 10) đến vip10 (màu vàng đậm, weight 100) cùng các nhóm LuckPerms hợp lệ. 3. Bước 2 Chọn Skin (Choose Skin): cho phép chọn Skin thật, Skin ngẫu nhiên hoặc 6 skin mẫu trong skin.fake-skins là steve, alex, knight, ninja, samurai, mage. 4. Bước 3 Chọn Biệt danh (Choose Nickname) và Màn hình Xác nhận (Confirm Nick): hiển thị tên giả, rank, skin với các nút Dùng tên này, Đổi tên khác, Tự nhập tên, Xác nhận, Quay lại, Đóng.
+- Danh sách tên tạo sẵn trong curated pool (24 tên): FrostBlade, ShadowWolf, LunarKnight, SilentArrow, CrimsonFox, NovaStorm, SwiftRaven, PixelPanda, MinhPvP, BaoGamer, HuyMC, KhangBlade, TuanDragon, NamCraft, HoangKnight, LinhStar, KhoaShadow, LongHunter, PhucVanguard, DatSlayer, QuangZephyr, VietFalcon, DucSamurai, ThanhAstra. Bộ WORD_COMBINATION ghép 16 tiền tố (Frost, Shadow, Nova, Swift, Pixel, Silent, Crimson, Lunar, Star, Hyper, Night, Cyber, Mystic, Blaze, Storm, Silver) với 16 hậu tố (Tiger, Wolf, Fox, Blade, Raven, Knight, Storm, Panda, Dragon, Hunter, Falcon, Viper, Ghost, Ranger, Striker, Slayer).
+- Thế giới trong cấu hình: cả scope.disabled-worlds và settings.hide-disabled-worlds đều chỉ chứa 1 tên mặc định là disabled_world.
+
+## 6. Liên Kết Hệ Sinh Thái Plugin
+- PacketEvents (bắt buộc, không shade): xử lý deep-profile ở tầng gói tin PlayerInfo, hỗ trợ ẩn danh sâu và bypass xem tên thật cho quản trị viên.
+- TAB (bật, bắt buộc required: true): quản lý tablist, nametag và scoreboard team thông qua cơ chế kiểm soát ownership AUTO.
+- LuckPerms (bật, không bắt buộc): tự động phát hiện nhóm quyền làm bậc hiển thị giả và cung cấp metadata cho rank giả.
+- SkinsRestorer (bật, không bắt buộc, yêu cầu từ phiên bản 15): thay đổi và khôi phục trang phục giả mà không ghi đè vào dữ liệu gốc của SkinsRestorer (write-to-skinsrestorer-storage: false).
+- LeDatCosmetics (bật, không bắt buộc): đồng bộ chat ảo (VirtualChat) và danh tính ẩn với hệ thống trang trí cùng bộ LeDatSuite.
+- PlaceholderAPI (bật): hỗ trợ tích hợp placeholder.
+- UnlimitedNameTags (đang tắt enabled: false): có sẵn cấu hình móc nối API UNTPaperAPI và UNTAPI nhưng không sử dụng.
+
+## 7. Đánh Giá Kỹ Thuật, Rủi Ro & Tồn Đọng
+- Lỗi đọc thông tin JAR: jar_descriptor của LeDatHideName-2.0.0-folia1.jar báo lỗi unpack requires a buffer of 32 bytes nên không đọc được plugin.yml hay paper-plugin.yml trực tiếp từ file JAR, cần kiểm tra lại tính toàn vẹn của file JAR trên server.
+- Nguy cơ lộ tên thật qua chat và tablist ở cấu hình tương thích: identity.chat-real-name: true và identity.tablist-real-name: true đang bật, nếu có luồng xử lý nào rơi về chế độ V1 hoặc plugin chat bên ngoài không móc qua Nick V2 thì tên thật của người chơi sẽ bị hiển thị trên chat hoặc Tab.
+- Chưa cấu hình thế giới cấm cho server Tu Tiên: cả scope.disabled-worlds và settings.hide-disabled-worlds đều chỉ điền tên giả định disabled_world. Các map đấu trường, phó bản hoặc khu vực cần hiện tên thật chưa được khai báo.
+- Tắt giới hạn đổi tên (nickname.quota.enabled: false): người chơi có quyền /nick có thể reroll và đổi biệt danh không giới hạn mỗi ngày (bỏ qua mức 15 lần reroll/phiên và 10 lần đổi/ngày), dễ gây spam thao tác gói tin và tăng dung lượng lịch sử SQLite.
+- Chưa tận dụng Native Dialog trên Purpur 1.21.11: nick-ui.provider đang khóa ở BOOK dù native-dialog.enabled: true đã bật và phiên bản 1.21.11 đã hỗ trợ giao diện Dialog gốc của Mojang.
+- Lỗi bản dịch lẫn lộn trong file ngôn ngữ: file en_US.yml còn sót nhiều chuỗi tiếng Việt chưa dịch ở common.no-permission, common.player-only, common.disabled, messages.help, toàn bộ messages.admin-hooks, moderation.status, moderation.lookup, moderation.history-row và moderation.doctor-extra. File zh_CN.yml cũng còn sót chuỗi tiếng Anh ở một số dòng quản trị.
+- Kho tên mẫu chưa phù hợp bối cảnh Tu Tiên: curated pool vẫn chứa các tên PvP/Việt hóa như MinhPvP, BaoGamer, HuyMC, KhangBlade, TuanDragon, NamCraft, VietFalcon và tên riêng thương hiệu cũ (LeDat trong reserved-names) không khớp với thế giới Tu Tiên MMORPG.
+- Phụ thuộc cứng vào TAB và PacketEvents: hooks.tab.required: true khiến toàn bộ chức năng ẩn danh ngừng hoạt động nếu TAB gặp sự cố hoặc tắt NameTagManager, trong khi periodic-reapply.enabled: false không tự động đồng bộ lại nếu có sự cố gói tin.

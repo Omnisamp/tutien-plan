@@ -1,0 +1,53 @@
+# Kênh Báo Cáo Plugin: LeDatChuyenXuBackend (server2_01e721c5)
+
+- **Mã kênh (Unit ID)**: `ledatchuyenxubackend`
+- **Loại**: `plugin_dir_and_jar` | **JAR**: `LeDatChuyenXuBackend-0.4.3.jar`
+- **Nhóm chức năng**: Economy - Topup Backend Agent (Nạp thẻ / Chuyển xu)
+- **Trạng thái**: active
+
+## 1. Vai Trò & Tóm Tắt
+LeDatChuyenXuBackend (phiên bản 0.4.3, chú thích nội bộ là Plugin B - Agent) là plugin backend chạy tại từng cụm server con (cấu hình cụm hiện tại là "tutien"). Plugin kết nối cơ sở dữ liệu MySQL trung tâm s8302_napthe để đọc các giao dịch chuyển xu thuộc cụm, cộng điểm trực tiếp qua PlayerPoints API và đánh dấu trạng thái APPLIED, đồng thời cung cấp dữ liệu thống kê nạp qua PlaceholderAPI cho các menu và bảng xếp hạng.
+
+## 2. Dùng Cho Việc Gì Trong Gameplay
+Trên server TuTien Skyblock (Purpur 1.21.11), LeDatChuyenXuBackend đóng vai trò là agent thu nạp giao dịch chuyển xu / nạp thẻ cho riêng cụm "tutien". Khi người chơi nạp thẻ hoặc chuyển xu từ hệ thống lobby/web vào cụm TuTien, plugin này định kỳ lấy giao dịch từ cơ sở dữ liệu MySQL dùng chung, cộng thẳng điểm vào hệ thống PlayerPoints (tiền tệ nạp trong game được gọi là Cổ Thạch / Linh Thạch tùy menu) và đánh dấu giao dịch đã hoàn tất (APPLIED). Đồng thời, dữ liệu tổng nạp, nạp theo ngày và chuỗi ngày nạp của plugin này được dùng làm điều kiện mở khóa quà nạp lần đầu, quà duy trì nạp hằng ngày, các mốc tích lũy nạp, và bảng xếp hạng Top Ủng Hộ Tháng trong game.
+
+## 3. Tính Năng & Cấu Hình Thực Tế Đang Chạy
+- Định dạng thông báo (general): messages-format đặt là "minimessage", prefix là "<gray>[<aqua>ChuyenXu-Agent</aqua>]</gray> ". Các tin nhắn applied, failed, stats trong mục messages đều sử dụng tiếng Việt định dạng MiniMessage.
+- Ghi log (logging): level "INFO", show-sql: false, include-stacktrace: false.
+- Định danh cụm máy chủ (server.name): đặt là "tutien", dùng để lọc đúng các giao dịch thuộc cụm TuTien Skyblock từ cơ sở dữ liệu trung tâm.
+- Kết nối MySQL và HikariCP (database): kết nối tới MySQL tại 23.111.15.73:3306, database "s8302_napthe" (thông tin tài khoản và mật khẩu đã được ẩn). Tham số JDBC bật utf8, tcpKeepAlive=true, cachePrepStmts=true (prepStmtCacheSize=250, prepStmtCacheSqlLimit=2048), allowPublicKeyRetrieval=true, useSSL=false, connectionTimeZone=SERVER. Pool "LeDatChuyenXuBackendPool" cấu hình minimumIdle: 10, maximumPoolSize: 20, connectionTimeout: 8000ms, validationTimeout: 3000ms, idleTimeout: 120000ms, maxLifetime: 1800000ms, keepaliveTime: 60000ms, leakDetectionThreshold: 20000ms, testQuery: "SELECT 1".
+- Chế độ áp dụng xu (apply): mode đang đặt là "PLAYERPOINTS_API" để gọi trực tiếp API của PlayerPoints và kiểm tra kết quả boolean, thay vì chạy lệnh console "points give {player} {amount}". require-online đặt là false nên vẫn cộng xu được khi người chơi đang offline. confirm-command để trống, danh sách multi-command đang được comment tắt.
+- Hệ số và công thức quy đổi (apply.multiplier, apply.formulas): multiplier là 1.0. Đã khai báo sẵn 5 công thức placeholder là money ("{multiplied} * 100"), points ("{multiplied} * 0.5"), tax ("{multiplied} * 0.1"), after_tax ("{multiplied} * 0.9"), newyear ("{multiplied} * 2.0"), dùng khi cấu hình command sử dụng {amount_<ten>}.
+- Chu kỳ quét giao dịch (polling): enabled: true, interval-ticks: 100 (khoảng 5 giây quét 1 lần), batch-size: 25 giao dịch mỗi lượt.
+- Cơ chế an toàn và thử lại (safety): retry-max: 5, backoff-seconds: [5, 10, 20, 40, 60], mark-expired-after-minutes: 4320 (giao dịch PENDING quá 3 ngày chuyển sang EXPIRED), refund-on-fail: false, scheduled-apply-timeout-seconds: 8, auto-pause-after-consecutive-failures: 10, auto-resume-after-seconds: 300 (tự tạm dừng polling nếu lỗi 10 lần liên tiếp và tự chạy lại sau 5 phút).
+- Cấu hình Placeholder (placeholders): top-within-days: 0, default-name: "N/A", default-amount: "0".
+
+## 4. Lệnh & Quyền Chính
+- Không đọc được descriptor từ file LeDatChuyenXuBackend-0.4.3.jar do lỗi trích xuất "unpack requires a buffer of 32 bytes" (descriptor_type: null, commands: {}, permissions_count: 0), nên không xác định được danh sách lệnh và quyền nội bộ từ plugin.yml/paper-plugin.yml trong snapshot hiện tại.
+- Trong các plugin giao diện và bảo mật trên server2_01e721c5, luồng nạp thẻ / chuyển xu có các lệnh được whitelist trong CommandHider/config.yml gồm: napthe, mocnap, naplandau, ct.
+- Các menu DeluxeMenus liên kết với dữ liệu của LeDatChuyenXuBackend sử dụng các lệnh mở menu: /mn, /mocnap, /mocnapthe (mocnapthe_menu.yml), /quanap, /naplandau (naplandau.yml), /duytri (duyTriNap.yml), và các quyền theo dõi trạng thái nhận quà như mocnap.claimed.1 đến mocnap.claimed.11, naplandau.true.
+
+## 5. Chi Tiết Vật Phẩm / Rương / Menu / Dữ Liệu Cấu Hình
+- Bản thân LeDatChuyenXuBackend không khai báo vật phẩm, rương, quái vật, cửa hàng hay thế giới riêng; thư mục plugins/LeDatChuyenXuBackend chỉ chứa duy nhất file config.yml.
+- Menu mocnapthe_menu.yml (DeluxeMenus, 54 slot, lệnh /mn, /mocnap, /mocnapthe): dùng %chuyenxu_backend_my_total_amount% để hiển thị tổng Cổ Thạch đã nạp và kiểm tra điều kiện mở khóa các mốc nhận quà.
+- Menu naplandau.yml (DeluxeMenus, 27 slot, lệnh /quanap, /naplandau): yêu cầu %chuyenxu_backend_my_total_amount% >= 50 để nhận quà nạp lần đầu gồm 10 Cổ Thạch, Chìa Linh Thú (linh_thu x1), Chìa Kiếm Tiên (kiem_bay x1), Chìa Linh Nguyên (linh_nguyen x1) của ExcellentCrates, và Phiếu Linh Thạch 50,000.
+- Menu duyTriNap.yml (DeluxeMenus, 27 slot, lệnh /duytri): kiểm tra %chuyenxu_backend_my_amount_today% >= 50000 để xác nhận hoàn thành chuỗi ngày và hiển thị %chuyenxu_backend_streak_days%.
+- Menu ct_menu.yml (DeluxeMenus): hiển thị chuỗi ngày ủng hộ (%chuyenxu_backend_streak_days%), số ủng hộ hôm nay (%chuyenxu_backend_today_amount%) và tổng đã ủng hộ (%chuyenxu_backend_real_amount_spent%).
+- Bảng xếp hạng FancyHolograms và TurtleTop: Hologram Top ủng hộ tháng trong FancyHolograms/holograms.yml hiển thị Top 1 đến Top 5 kèm mô tả phần thưởng (Top 1: Tag custom vĩnh viễn + 500 + 1 Hòm SkinPet Limited + 1 Hòm Đồ 6 Sao; Top 2: 450 + 1 Hòm SkinVIP + 1 Hòm Đồ 6 Sao; Top 3: 400 + 1 Hòm SkinVIP; Top 4: 350 + x3 Key mỗi loại; Top 5: 300 + x2 Key mỗi loại). Trong TurtleTop/points.yml, chuyenxu-monthly có cấu hình mẫu thưởng Top 1-3 bằng lệnh "eco give <player> 1000000 / 500000 / 250000" nhưng đang tắt (Reset.Enable: false).
+
+## 6. Liên Kết Hệ Sinh Thái Plugin
+- PlayerPoints: Là đích nhận xu trực tiếp thông qua apply.mode "PLAYERPOINTS_API". Trên server này, PlayerPoints/config.yml đang dùng SQLite cục bộ (mysql-settings.enabled: false, locale: vi_VN, bungeecord-send-updates: true).
+- PlaceholderAPI và DeluxeMenus: Các menu trong DeluxeMenus/gui_menus/ đọc trực tiếp placeholder từ plugin này, gồm %chuyenxu_backend_my_total_amount% (trong mocnapthe_menu.yml và naplandau.yml), %chuyenxu_backend_my_amount_today% và %chuyenxu_backend_streak_days% (trong duyTriNap.yml), %chuyenxu_backend_streak_days%, %chuyenxu_backend_today_amount%, %chuyenxu_backend_real_amount_spent% (trong ct_menu.yml).
+- TurtleTop và FancyHolograms: TurtleTop/config.yml tích hợp hook ChuyenXu (MaxRank: 10, Interval: 6000 ticks tức 5 phút) với 3 loại điểm trong TurtleTop/points.yml là chuyenxu, chuyenxu-weekly, chuyenxu-monthly. FancyHolograms/holograms.yml hiển thị bảng xếp hạng "Top ủng hộ tháng" (Top 1 đến Top 5) thông qua các placeholder %turtletop_top_name_chuyenxu-monthly_1..5%, %turtletop_top_point1_chuyenxu-monthly_1..5% và %turtletop_player_point1_chuyenxu-monthly%.
+- LeDatFunnel: Trong LeDatFunnel/config.yml bật hook ledat-chuyenxu: true và theo dõi nguồn thu nhập topup:chuyenxu, topup:napthe trong danh sách paid-sources.
+- CommandHider: Whitelist các lệnh liên quan đến hệ thống nạp gồm napthe, mocnap, naplandau, ct.
+
+## 7. Đánh Giá Kỹ Thuật, Rủi Ro & Tồn Đọng
+- Lỗi trích xuất descriptor của file JAR: jar_descriptor của LeDatChuyenXuBackend-0.4.3.jar (4,794,640 bytes) gặp lỗi "unpack requires a buffer of 32 bytes" khiến các trường main, version, depend, softdepend, commands và permissions_count bị rỗng. Cần kiểm tra lại tính toàn vẹn hoặc cấu trúc zip header của file JAR.
+- Mất cân đối giữa polling.batch-size và HikariCP maximumPoolSize: Ghi chú trong config.yml khuyến cáo với batch-size=10 đã cần tối thiểu 15 connection và đặt maximumPoolSize=20 để đủ buffer (mỗi giao dịch dùng 2-3 connection async). Tuy nhiên cấu hình thực tế đã tăng polling.batch-size lên 25 trong khi vẫn giữ maximumPoolSize: 20 và minimumIdle: 10. Nếu có đợt 25 giao dịch cùng lúc, pool có nguy cơ cạn kiệt và vượt connectionTimeout (8000ms), gây fail hàng loạt và kích hoạt auto-pause. Cần tăng maximumPoolSize lên khoảng 55-60 hoặc giảm batch-size xuống 10.
+- Có dấu hiệu không đồng nhất tên placeholder trong DeluxeMenus: File duyTriNap.yml sử dụng %chuyenxu_backend_my_amount_today%, trong khi ct_menu.yml lại sử dụng %chuyenxu_backend_today_amount% (ở dòng 108) và %chuyenxu_backend_real_amount_spent% (ở dòng 130), còn mocnapthe_menu.yml và naplandau.yml dùng %chuyenxu_backend_my_total_amount%. Cần test thực tế trong game để chắc chắn %chuyenxu_backend_today_amount% không bị lỗi hiện chữ thô do sai tên placeholder.
+- Lỗi tên menu tham chiếu trong ct_menu.yml: Dòng 118 và 140 của ct_menu.yml gọi lệnh "[openguimenu] mocnapthe_menus" (dư chữ s), trong khi menu thực tế trong DeluxeMenus/config.yml có tên là "mocnapthe_menu". Điều này khiến người chơi click vào mục Duy Trì Ủng Hộ hoặc Mốc Ủng Hộ trong ct_menu sẽ không mở được menu mốc nạp.
+- Rủi ro bảo mật kết nối MySQL: Cấu hình jdbc-parameters đang đặt useSSL=false và allowPublicKeyRetrieval=true khi kết nối tới IP công cộng 23.111.15.73:3306. Nếu kết nối không đi qua mạng nội bộ hoặc VPN mã hóa, dữ liệu giao dịch và xác thực có nguy cơ bị nghe lén trên đường truyền.
+- Lệch đồng bộ dữ liệu khi dùng PlayerPoints SQLite: LeDatChuyenXuBackend cộng xu qua PLAYERPOINTS_API vào PlayerPoints đang chạy SQLite cục bộ (mysql-settings.enabled: false), trong khi trạng thái giao dịch lại ghi vào MySQL trung tâm. Nếu server sập nguồn giữa lúc vừa ghi SQLite và vừa cập nhật MySQL, trạng thái có thể bị lệch; ngoài ra PlayerPoints cục bộ không tự động chia sẻ số dư qua SQL giữa nhiều cụm server.
+- Không tự hoàn tiền khi lỗi (refund-on-fail: false): Giao dịch lỗi quá 5 lần (retry-max: 5) hoặc quá hạn 3 ngày (4320 phút) sẽ không tự hoàn xu mà đợi admin hoặc hệ thống lobby xử lý thủ công, cần có quy trình đối soát định kỳ.
+- Định danh thương hiệu cũ và ngôn ngữ thương mại: Plugin thuộc nhóm LeDat* (LeDatChuyenXuBackend), cấu hình và tin nhắn tiếng Việt nằm trực tiếp trong config.yml, không phù hợp nếu chuyển đổi sang hệ thống OmniSMP sạch thương hiệu cũ và hỗ trợ đa ngôn ngữ.

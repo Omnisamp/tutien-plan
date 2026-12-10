@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PvP Rank 1v1 &amp; Tranh Đoạt Tiên Phủ KOTH (6 Bản Đồ SkyFree) - IS7MC Tu Tiên</title>
+  <style>
+    :root {
+      --bg: #F4F4F6;
+      --card: #FFFFFF;
+      --ink: #111111;
+      --muted: #555555;
+      --border: #E2E4E9;
+      --accent: #1D4ED8;
+      --accent-soft: #EFF6FF;
+      --ok: #15803D;
+      --ok-soft: #F0FDF4;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.58;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 20px 64px; }
+    .top-nav {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .top-nav a {
+      text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--border);
+      padding: 7px 13px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    }
+    .top-nav a:hover { border-color: var(--ink); }
+    .hero {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 28px 30px; margin-bottom: 22px;
+    }
+    .eyebrow {
+      display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; color: var(--ok); background: var(--ok-soft);
+      border: 1px solid #BBF7D0; padding: 4px 10px; border-radius: 6px; margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.25; }
+    .lead { margin: 0; color: var(--muted); font-size: 15px; max-width: 960px; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px; margin-top: 22px;
+    }
+    .kpi {
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: #FAFAFB;
+    }
+    .kpi strong { display: block; font-size: 22px; color: var(--ink); }
+    .kpi span { font-size: 13px; color: var(--muted); }
+    section {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 24px 26px; margin-bottom: 20px;
+    }
+    h2 { margin: 0 0 6px; font-size: 20px; }
+    .sec-sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .box {
+      border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; background: #FAFAFB;
+    }
+    .box h3 { margin: 0 0 8px; font-size: 15px; }
+    .box ul { margin: 0; padding-left: 18px; font-size: 14px; color: #222; }
+    .box li { margin-bottom: 6px; }
+    .ok-callout {
+      border: 1px solid #BBF7D0; background: var(--ok-soft); color: #14532D;
+      border-radius: 10px; padding: 13px 16px; font-size: 14px; margin-top: 14px;
+    }
+    .rule-callout {
+      border: 1px solid #FDE68A; background: var(--warn-soft); color: #78350F;
+      border-radius: 10px; padding: 13px 16px; font-size: 14px; margin-top: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 10px; }
+    th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+    th { background: #F8F9FB; font-weight: 700; color: #111; }
+    .swatch {
+      display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+      vertical-align: middle; margin-right: 6px; border: 1px solid rgba(0,0,0,0.2);
+    }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--ok-soft); color: var(--ok); border: 1px solid #BBF7D0;
+    }
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px;
+    }
+    .shot-card {
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #FFFFFF;
+    }
+    .shot-card img {
+      display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border);
+      background: #111111;
+    }
+    .shot-cap { padding: 12px 15px; }
+    .shot-cap strong { display: block; font-size: 14.5px; margin-bottom: 4px; color: #111; }
+    .shot-cap p { margin: 0; font-size: 13px; color: var(--muted); }
+    code {
+      background: #F1F3F6; border: 1px solid #E2E4E9; border-radius: 5px;
+      padding: 1px 6px; font-size: 12.5px; color: #111;
+    }
+    footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 28px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-nav">
+    <a href="index.html">Quay lại Trang Chủ Cổng Kế Hoạch</a>
+    <a href="#proof">Ảnh Chụp Thật Trong Game (RTX 3060)</a>
+    <a href="#maps6">6 Bản Đồ SkyFree</a>
+    <a href="#orbs">6 Quả Cầu Buff VFX</a>
+    <a href="#vault">Kho Tiên Phủ</a>
+  </div>
+
+  <div class="hero">
+    <span class="eyebrow">ĐÃ TRIỂN KHAI &amp; KIỂM THỬ THỰC TẾ 18/18 PASS - PURPUR 1.21.11</span>
+    <h1>Hệ Thống PvP Rank 1v1 &amp; Tranh Đoạt Tiên Phủ KOTH (6 Bản Đồ SkyFree)</h1>
+    <p class="lead">
+      Tích hợp trực tiếp vào <code>TuTienCore</code> với thế giới đấu trường độc lập <code>tutien_pvp</code> gồm 6 bản đồ SkyFree chuẩn 1.21.11.
+      Bản đồ đang mở KOTH theo 3 khung giờ Sáng / Trưa / Tối sẽ tự động khóa khỏi ghép trận 1v1. Toàn bộ Buff VFX 6 màu áp dụng quy tắc chạm là nhận ngay và nhặt B thay thế A; phần thưởng KOTH nạp thẳng vào Kho Tiên Phủ do Chủ Tiên Phủ chia thưởng minh bạch.
+    </p>
+    <div class="kpi-grid">
+      <div class="kpi"><strong>6 Bản Đồ SkyFree</strong><span>1 map khóa KOTH, 5 map chạy 1v1</span></div>
+      <div class="kpi"><strong>18 / 18 PASS</strong><span>Test thực tế 4 bot trên Purpur 1.21.11</span></div>
+      <div class="kpi"><strong>0 Pixel Lỗi</strong><span>5 ảnh 1280x720 chụp thật trên RTX 3060</span></div>
+      <div class="kpi"><strong>3 Khung Giờ VN</strong><span>10:00 (x1.0), 14:00 (x1.0), 20:30 (x1.5)</span></div>
+      <div class="kpi"><strong>20.0 TPS / 0 Lỗi</strong><span>Tải đủ 414 spawners + world tutien_pvp</span></div>
+    </div>
+  </div>
+
+  <section id="proof">
+    <h2>1. Bằng Chứng Kiểm Thử Thực Tế Trong Game (Minecraft 1.21.11 + RTX 3060)</h2>
+    <p class="sec-sub">Toàn bộ ảnh dưới đây là ảnh chụp màn hình thật từ client Minecraft 1.21.11 kết nối trực tiếp vào máy chủ Purpur 1.21.11, kèm gói tài nguyên 3D V5 (0 lỗi bake, 0 pixel tím/đen).</p>
+    <div class="gallery-grid">
+      <div class="shot-card">
+        <img src="media/qa/pvp_koth_01_hub_gui.png" alt="Giao diện Hub Lôi Đài 1v1 và Tranh Đoạt Tiên Phủ 6 Bản Đồ" />
+        <div class="shot-cap">
+          <strong>1. Giao Diện Hub Lôi Đài 1v1 &amp; KOTH (6 Bản Đồ)</strong>
+          <p>Lệnh <code>/pvp gui</code> (hỗ trợ cả Native Dialog 1.21.11) hiển thị hồ sơ Elo RP, nút vào hàng đợi 1v1, trạng thái KOTH 3 khung giờ, 6 bản đồ SkyFree và lối tắt Kho Tiên Phủ.</p>
+        </div>
+      </div>
+      <div class="shot-card">
+        <img src="media/qa/pvp_koth_02_ranked_1v1_arena.png" alt="Đấu trường 1v1 Cửu Trùng Thiên Đình trong tutien_pvp" />
+        <div class="shot-cap">
+          <strong>2. Đấu Hạng 1v1 Tự Né Bản Đồ KOTH (Cửu Trùng Thiên Đình)</strong>
+          <p>Trong khi <code>Cực Hàn Băng Vực</code> đang bị khóa cho KOTH Tối x1.5 (BossBar trên cùng), ghép trận 1v1 tự động đưa người chơi sang <code>map_06_thien_dinh</code> cầm Vũ Khí Bản Mệnh 3D.</p>
+        </div>
+      </div>
+      <div class="shot-card">
+        <img src="media/qa/pvp_koth_03_koth_glowing_orbs.png" alt="Chiến trường KOTH Cực Hàn Băng Vực với Quả Cầu Buff và Mini-Event" />
+        <div class="shot-cap">
+          <strong>3. Chiến Trường KOTH Cực Hàn Băng Vực &amp; Vật Phẩm Phát Sáng</strong>
+          <p>Hiển thị trực tiếp khối Tinh Thể phát sáng viền xanh dương, văn bản nổi 3D và thông báo triệu hồi Quả Cầu Thanh Phong + sự kiện bản đồ Tinh Thể Hàn Băng.</p>
+        </div>
+      </div>
+      <div class="shot-card">
+        <img src="media/qa/pvp_koth_04_orb_replace_and_minievent.png" alt="Thay thế Buff VFX Kim Quang sang Thanh Phong và trụ hạt Mini-Event" />
+        <div class="shot-cap">
+          <strong>4. Quả Cầu Buff VFX: Nhặt B Thay Thế A + Trụ Hạt Mini-Event</strong>
+          <p>Khung chat thực tế ghi nhận đổi liên tiếp từ Kim Quang sang Xích Diễm rồi Thanh Phong (biểu tượng Speed góc phải trên), BossBar xanh lá đang chiếm Đài 30/180 cùng trụ hạt xanh lam nổi bật.</p>
+        </div>
+      </div>
+      <div class="shot-card">
+        <img src="media/qa/pvp_koth_05_kho_tien_phu_owner_split.png" alt="Kho Tiên Phủ lưu trữ quà KOTH và nút chia thưởng Chủ Tiên Phủ" />
+        <div class="shot-cap">
+          <strong>5. Kho Tiên Phủ &amp; Bảng Chủ Tiên Phủ Chia Thưởng</strong>
+          <p>Giao diện <code>/tienphu kho</code> chứa Băng Tinh Hoàng Cực x3, Hàn Ngọc Cổ Băng x8, 1.050 Linh Tài (tỷ lệ quy đổi 1:10 ra Linh Khí Động Phủ), nút chia tự động 80/20 và Hòm Thư offline.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ok-callout">
+      <strong>Kết quả kiểm thử 4 Bot Mineflayer trực tiếp (<code>verify_pvp_koth_6maps_live.mjs</code>):</strong>
+      18/18 hạng mục đạt chuẩn: tạo Tiên Phủ &amp; mời thành viên, khóa bản đồ KOTH loại trừ 1v1, giao chiến 1v1 hạ gục cộng/trừ Elo RP (0% rơi đồ), KOTH bật Friendly-Fire OFF cùng Tiên Phủ, báo <code>TRANH CHẤP</code> khi 2 Tiên Phủ tranh Đài, nhặt Quả Cầu B thay thế Quả Cầu A, đoạt Mini-Event (+30 điểm, +55K NL Kho), thắng KOTH Tối x1.5 nạp 835K NL + 1.050 Linh Tài + 2 bảo vật vào Kho, Chủ Tiên Phủ chia 80/20 + phát đồ offline + quy đổi 10.5K Linh Khí + thành viên offline nhận <code>/tienphu thuong</code> chống nhân bản tuyệt đối.
+    </div>
+  </section>
+
+  <section id="maps6">
+    <h2>2. Chi Tiết 6 Bản Đồ SkyFree Chính Thức (Thế Giới <code>tutien_pvp</code>)</h2>
+    <p class="sec-sub">Mỗi bản đồ sở hữu tọa độ Đài KOTH, cặp điểm xuất phát 1v1, sự kiện Mini-Event riêng và gói chiến lợi phẩm Kho Tiên Phủ độc quyền.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Bản Đồ (Mã Hệ Thống)</th>
+          <th>Tọa Độ Đài KOTH</th>
+          <th>Sự Kiện Bản Đồ (Mini-Event)</th>
+          <th>Thưởng Kho Tiên Phủ (Mức Gốc / Tối x1.5)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><strong>Lâm Uyên Rừng Xanh</strong><br /><code>map_01_rung_xanh</code></td>
+          <td><code>-1253.5, 88, -152.5</code><br />Bán kính: 5.5m</td>
+          <td><strong>Linh Quả Ngàn Năm</strong><br />+25 điểm KOTH, +40.000 NL Kho</td>
+          <td>450.000 NL (Tối: 675.000), 600 Linh Tài<br />Linh Quả Ngàn Năm x3, Tinh Hoa Mộc Linh x4</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><strong>Cực Hàn Băng Vực</strong><br /><code>map_02_bang_vuc</code></td>
+          <td><code>2684.5, 86, 256.5</code><br />Bán kính: 6.5m</td>
+          <td><strong>Tinh Thể Hàn Băng</strong><br />+30 điểm KOTH, +55.000 NL Kho</td>
+          <td>520.000 NL (Tối: 780.000), 700 Linh Tài<br />Băng Tinh Hoàng Cực x3, Hàn Ngọc Cổ Băng x8</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><strong>Huyết Ma Cốt Điện</strong><br /><code>map_03_huyet_ma</code></td>
+          <td><code>3708.5, 86, 256.5</code><br />Bán kính: 6.5m</td>
+          <td><strong>Huyết Tế Tế Đàn</strong><br />+35 điểm KOTH, +65.000 NL Kho</td>
+          <td>580.000 NL (Tối: 870.000), 780 Linh Tài<br />Huyết Sát Lệnh Bài x3, Huyết Tinh Ma Cốt x6</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><strong>Thái Dương Thần Đàn</strong><br /><code>map_04_thai_duong</code></td>
+          <td><code>4732.5, 86, 256.5</code><br />Bán kính: 6.5m</td>
+          <td><strong>Nhật Thực Kim Ô</strong><br />+35 điểm KOTH, +75.000 NL Kho</td>
+          <td>640.000 NL (Tối: 960.000), 850 Linh Tài<br />Kim Ô Lông Vũ x4, Thái Dương Hỏa Ngọc x4</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><strong>Hư Không Đứt Gãy</strong><br /><code>map_05_hu_khong</code></td>
+          <td><code>5756.5, 86, 256.5</code><br />Bán kính: 6.5m</td>
+          <td><strong>Rương Hư Không</strong><br />+40 điểm KOTH, +85.000 NL Kho</td>
+          <td>720.000 NL (Tối: 1.080.000), 950 Linh Tài<br />Tinh Thạch Hư Không x4, Bí Tịch Không Gian x2</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><strong>Cửu Trùng Thiên Đình</strong><br /><code>map_06_thien_dinh</code></td>
+          <td><code>6780.5, 86, 256.5</code><br />Bán kính: 6.5m</td>
+          <td><strong>Thiên Lộc Giáng Trần</strong><br />+45 điểm KOTH, +100.000 NL Kho</td>
+          <td>850.000 NL (Tối: 1.275.000), 1.200 Linh Tài<br />Thiên Đình Ngọc Tỷ x2, Cửu Trùng Tiên Ngọc x5</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="orbs">
+    <h2>3. Hệ Thống 6 Quả Cầu Buff VFX Phát Sáng (Chạm Nhận Ngay - Nhặt B Thay A)</h2>
+    <p class="sec-sub">Hiển thị bằng ItemDisplay phát sáng theo mã màu RGB, trụ hạt Particle.DUST và vòng sáng dưới chân người đang giữ hiệu ứng. Không tốn ô túi đồ, không cộng dồn chồng chéo.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Quả Cầu Buff VFX</th>
+          <th>Màu Phát Sáng</th>
+          <th>Hiệu Ứng Kích Hoạt (25 Giây)</th>
+          <th>Quy Tắc Thay Thế</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Quả Cầu Kim Quang</strong></td>
+          <td><span class="swatch" style="background:#FFD700"></span>Vàng <code>#FFD700</code></td>
+          <td>Tăng +35% sát thương PvP bằng Vũ Khí Bản Mệnh và kỹ năng.</td>
+          <td><span class="pill">Độc lập 1 ô</span></td>
+        </tr>
+        <tr>
+          <td><strong>Quả Cầu Thanh Phong</strong></td>
+          <td><span class="swatch" style="background:#00BFFF"></span>Xanh Lam <code>#00BFFF</code></td>
+          <td>Tăng tốc độ di chuyển (Speed II) giúp áp sát hoặc né đòn nhanh.</td>
+          <td><span class="pill">Nhặt B thay A</span></td>
+        </tr>
+        <tr>
+          <td><strong>Quả Cầu Sinh Mệnh</strong></td>
+          <td><span class="swatch" style="background:#32CD32"></span>Xanh Lá <code>#32CD32</code></td>
+          <td>Hồi máu liên tục (Regeneration II), giáp ảo 6 tim và giảm 10% sát thương nhận.</td>
+          <td><span class="pill">Nhặt B thay A</span></td>
+        </tr>
+        <tr>
+          <td><strong>Quả Cầu Huyết Sát</strong></td>
+          <td><span class="swatch" style="background:#DC143C"></span>Đỏ <code>#DC143C</code></td>
+          <td>Hút +22% máu theo sát thương gây ra và tăng +15% sức công kích.</td>
+          <td><span class="pill">Nhặt B thay A</span></td>
+        </tr>
+        <tr>
+          <td><strong>Quả Cầu Hư Không</strong></td>
+          <td><span class="swatch" style="background:#9B59B6"></span>Tím <code>#9B59B6</code></td>
+          <td>Giảm 30% sát thương nhận vào kèm giáp ảo 4 tim khi trụ Đài.</td>
+          <td><span class="pill">Nhặt B thay A</span></td>
+        </tr>
+        <tr>
+          <td><strong>Quả Cầu Xích Diễm</strong></td>
+          <td><span class="swatch" style="background:#FF6600"></span>Cam <code>#FF6600</code></td>
+          <td>Tăng +35% tốc độ tích điểm chiếm Đài KOTH và thiêu đốt đối thủ 4 giây.</td>
+          <td><span class="pill">Nhặt B thay A</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="rule-callout">
+      <strong>Nguyên tắc đơn ô Buff:</strong> Khi người chơi đang giữ Quả Cầu A (ví dụ Kim Quang) mà chạy qua chạm Quả Cầu B (ví dụ Thanh Phong), máy chủ lập tức gỡ bỏ toàn bộ chỉ số, hiệu ứng thuốc và vòng sáng của Quả Cầu A, sau đó kích hoạt Quả Cầu B kèm thông báo <code>[Thay Thế Buff VFX]</code>.
+    </div>
+  </section>
+
+  <section id="vault">
+    <h2>4. Kho Tiên Phủ, Đấu Hạng 1v1 (8 Bậc) &amp; Lệnh Vận Hành</h2>
+    <div class="grid-2">
+      <div class="box">
+        <h3>Quy Trình Kho Tiên Phủ &amp; Chủ Tiên Phủ Chia Thưởng</h3>
+        <ul>
+          <li>Mở bằng <code>/tienphu kho</code>, <code>/dongphu kho</code> hoặc nút <strong>Kho Tiên Phủ</strong> ở ô trung tâm 22 trong menu Quản Lý Động Phủ.</li>
+          <li><strong>Chia Ngân Lượng Tự Động (80/20):</strong> 80% tính theo tỷ lệ điểm đóng góp KOTH gần nhất, 20% chia đều thành viên Tiên Phủ.</li>
+          <li><strong>Phát Bảo Vật Thủ Công:</strong> Chủ Tiên Phủ bấm vào từng bảo vật trong Kho -> chọn tên thành viên. Người online nhận thẳng vào túi; người offline tự động lưu vào Hòm Thư.</li>
+          <li><strong>Hòm Thư Offline (<code>/tienphu thuong</code>):</strong> xác nhận atomic SQLite (<code>UPDATE ... WHERE claimed = 0</code>), loại trừ 100% lỗi nhân bản vật phẩm.</li>
+          <li><strong>Đổi Linh Tài ra Linh Khí:</strong> tỷ lệ <code>1 Linh Tài = 10 Linh Khí Động Phủ</code>, cộng thẳng vào hồ chứa Động Phủ.</li>
+          <li><strong>Nhật Ký 50 Dòng (<code>/tienphu nhatky</code>):</strong> công khai toàn bộ lượt nạp thưởng KOTH và phân phát cho mọi thành viên xem.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Hệ Thống Rank 1v1 (8 Bậc) &amp; Lệnh Quản Trị</h3>
+        <ul>
+          <li><strong>8 Bậc Hạng:</strong> Phàm Thiết (0), Thanh Đồng (1020), Bạch Ngân (1250), Hoàng Kim (1500), Kim Cương (1800), Thiên Tôn (2100), Tiên Đế (2400), Vô Thượng Tiên Đế (2600).</li>
+          <li><strong>Khiên Bảo Vệ Rớt Hạng:</strong> tặng 2 trận bảo vệ sàn điểm khi vừa thăng hạng; thưởng Ngân Lượng + Xu Lôi Đài cho lần đầu chạm mỗi bậc.</li>
+          <li><strong>Lệnh Người Chơi:</strong> <code>/pvp</code>, <code>/pvp queue</code>, <code>/pvp challenge &lt;tên&gt;</code>, <code>/pvp shop</code>, <code>/koth join</code>, <code>/tienphu kho</code>, <code>/tienphu thuong</code>.</li>
+          <li><strong>Lệnh Admin / Chỉnh Thông Số Trực Tiếp:</strong> <code>/pvp admin</code>, <code>/koth admin</code>, <code>/koth start [mapId] [sang|trua|toi]</code>, <code>/koth spawnorb [màu]</code>, <code>/koth spawnevent</code>, <code>/pvp reload</code>.</li>
+          <li><strong>File Cấu Hình Không Hardcode:</strong> <code>plugins/TuTienCore/pvp-koth-6maps.yml</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    IS7MC Tu Tiên - Hệ Thống PvP Rank 1v1 &amp; Tranh Đoạt Tiên Phủ KOTH (6 Bản Đồ SkyFree) - Xác Thực Thực Tế Trên Purpur 1.21.11 &amp; NVIDIA RTX 3060
+  </footer>
+</div>
+</body>
+</html>

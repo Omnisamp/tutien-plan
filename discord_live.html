@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IS7MC Tu Tien - Phong Hoi Thoai Live 12 Agent Nguoi Choi (Discord Style)</title>
+<style>
+  :root {
+    --bg-app: #1E1F22;
+    --bg-rail: #111214;
+    --bg-side: #2B2D31;
+    --bg-main: #313338;
+    --bg-card: #232428;
+    --bg-hover: #383A40;
+    --border: #3F4147;
+    --text-main: #F2F3F5;
+    --text-muted: #949BA4;
+    --text-dim: #72767D;
+    --accent: #5865F2;
+    --green: #23A55A;
+    --amber: #F0B232;
+    --red: #F23F43;
+    --purple: #A855F7;
+    --teal: #14B8A6;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-app); color: var(--text-main);
+    overflow: hidden;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 265px 1fr 310px;
+    height: 100vh;
+    width: 100vw;
+  }
+  @media (max-width: 1080px) {
+    .app { grid-template-columns: 220px 1fr; }
+    .right-pane { display: none; }
+  }
+  @media (max-width: 720px) {
+    .app { grid-template-columns: 1fr; }
+    .left-pane { display: none; }
+  }
+
+  /* LEFT PANE */
+  .left-pane {
+    background: var(--bg-side);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .srv-header {
+    padding: 14px 14px 12px;
+    border-bottom: 1px solid var(--border);
+    background: #26282C;
+  }
+  .srv-title {
+    font-size: 14.5px; font-weight: 800; letter-spacing: 0.2px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(35,165,90,0.18); color: #4ADE80; border: 1px solid rgba(35,165,90,0.5);
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #4ADE80;
+    animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .srv-meta {
+    margin-top: 6px; font-size: 11px; color: var(--text-muted); line-height: 1.45;
+  }
+  .srv-links {
+    display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;
+  }
+  .mini-link {
+    font-size: 11px; color: #D1D5DB; text-decoration: none;
+    background: var(--bg-card); border: 1px solid var(--border);
+    padding: 3px 7px; border-radius: 5px; font-weight: 600;
+  }
+  .mini-link:hover { background: var(--accent); color: #FFF; border-color: var(--accent); }
+
+  .side-scroll { flex: 1; overflow-y: auto; padding: 10px 8px; }
+  .cat-label {
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+    color: var(--text-muted); letter-spacing: 0.6px; padding: 8px 8px 4px;
+  }
+  .chan-btn {
+    width: 100%; text-align: left; border: none; background: transparent;
+    color: var(--text-muted); padding: 7px 10px; border-radius: 6px;
+    cursor: pointer; font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 2px;
+  }
+  .chan-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+  .chan-btn.active { background: #404249; color: #FFFFFF; }
+  .chan-count {
+    font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    background: var(--bg-card); color: var(--text-muted);
+  }
+  .chan-btn.active .chan-count { background: var(--accent); color: #FFF; }
+  .group-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 7px; padding: 8px 9px; margin: 5px 4px; font-size: 11.5px;
+  }
+  .group-title { font-weight: 700; color: #F2F3F5; margin-bottom: 3px; }
+  .group-members { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+
+  /* CENTER PANE */
+  .center-pane {
+    background: var(--bg-main);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .top-bar {
+    padding: 11px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #2E3035; flex-wrap: wrap;
+  }
+  .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .chan-title { font-size: 15px; font-weight: 800; color: #FFF; white-space: nowrap; }
+  .chan-desc { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 420px; }
+  .filter-bar {
+    padding: 8px 16px; border-bottom: 1px solid var(--border);
+    background: #2B2D31; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+  }
+  .filter-bar input {
+    background: var(--bg-rail); border: 1px solid var(--border); color: var(--text-main);
+    padding: 5px 10px; border-radius: 6px; font-size: 12px; min-width: 210px; flex: 1;
+  }
+  .chip {
+    border: 1px solid var(--border); background: var(--bg-card); color: #D1D5DB;
+    font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+  }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+
+  .feed {
+    flex: 1; overflow-y: auto; padding: 14px 18px 24px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .msg {
+    display: flex; gap: 12px; padding: 6px 8px; border-radius: 7px;
+  }
+  .msg:hover { background: rgba(255,255,255,0.03); }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: #FFF;
+    border: 2px solid rgba(255,255,255,0.16);
+  }
+  .msg-body { flex: 1; min-width: 0; }
+  .msg-head { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+  .msg-author { font-size: 14px; font-weight: 800; cursor: pointer; }
+  .role-badge {
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .mood-pill {
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); color: #D1D5DB;
+  }
+  .msg-time { font-size: 11px; color: var(--text-dim); }
+  .reply-ref {
+    font-size: 11.5px; color: var(--text-muted);
+    border-left: 2px solid var(--accent); padding-left: 8px; margin: 3px 0 4px;
+    background: rgba(88,101,242,0.08); border-radius: 0 4px 4px 0; padding: 3px 8px;
+  }
+  .msg-text {
+    font-size: 13.5px; line-height: 1.5; color: #E5E7EB; margin-top: 3px; word-wrap: break-word;
+  }
+  .embed-card {
+    margin-top: 6px; background: var(--bg-card);
+    border: 1px solid var(--border); border-left: 3px solid var(--amber);
+    border-radius: 6px; padding: 8px 11px; font-size: 12px; color: #D1D5DB;
+    max-width: 620px;
+  }
+  .embed-card.bug { border-left-color: var(--red); }
+  .embed-card.fix { border-left-color: var(--green); }
+  .embed-card.gacha { border-left-color: var(--purple); }
+  .embed-card.trade { border-left-color: var(--teal); }
+  .embed-title { font-weight: 800; color: #FFF; margin-bottom: 3px; }
+  .embed-img {
+    margin-top: 6px; max-width: 440px; width: 100%; border-radius: 6px;
+    border: 1px solid var(--border); cursor: pointer; display: block;
+  }
+
+  .typing-bar {
+    padding: 6px 16px; border-top: 1px solid var(--border);
+    background: #2B2D31; font-size: 12px; color: var(--text-muted);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .typing-active { color: #4ADE80; font-weight: 700; }
+
+  .composer-wrap {
+    background: #26282C; border-top: 1px solid var(--border);
+    padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .composer-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 11.5px; color: var(--text-muted);
+  }
+  .id-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .id-input {
+    background: #1E1F22; border: 1px solid var(--border); color: #F2F3F5;
+    border-radius: 5px; padding: 3px 8px; font-size: 11.5px; font-weight: 700; width: 132px;
+  }
+  .id-select {
+    background: #1E1F22; border: 1px solid var(--border); color: #D1D5DB;
+    border-radius: 5px; padding: 3px 7px; font-size: 11.5px;
+  }
+  .quick-bar {
+    display: flex; align-items: center; gap: 5px; overflow-x: auto; padding-bottom: 2px;
+  }
+  .qchip {
+    background: #1E1F22; border: 1px solid var(--border); color: #CBD5E1;
+    border-radius: 999px; padding: 2px 9px; font-size: 11px; cursor: pointer; white-space: nowrap;
+  }
+  .qchip:hover { border-color: var(--accent); color: #FFF; background: #2D3142; }
+  .qchip.act { border-color: #23A55A; color: #86EFAC; }
+  .reply-banner {
+    display: none; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(88,101,242,0.16); border: 1px solid rgba(88,101,242,0.45);
+    border-radius: 6px; padding: 4px 10px; font-size: 11.5px; color: #E5E7EB;
+  }
+  .reply-banner.open { display: flex; }
+  .reply-cancel {
+    background: transparent; border: 1px solid var(--border); color: #F87171;
+    border-radius: 4px; padding: 1px 7px; font-size: 11px; cursor: pointer;
+  }
+  .composer-row { display: flex; gap: 8px; align-items: flex-end; }
+  .composer-input {
+    flex: 1; background: #383A40; border: 1px solid #4E5058; color: #F2F3F5;
+    border-radius: 8px; padding: 9px 12px; font-size: 13.5px; font-family: inherit;
+    resize: none; min-height: 40px; max-height: 110px; outline: none; line-height: 1.4;
+  }
+  .composer-input:focus { border-color: var(--accent); }
+  .send-btn {
+    background: var(--accent); border: none; color: #FFF; font-weight: 800;
+    border-radius: 8px; padding: 10px 16px; font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  .send-btn:hover { background: #4752C4; }
+  .send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .reply-btn {
+    margin-left: auto; background: transparent; border: 1px solid transparent;
+    color: var(--text-dim); font-size: 11px; padding: 1px 7px; border-radius: 4px; cursor: pointer;
+  }
+  .msg:hover .reply-btn { border-color: var(--border); color: #CBD5E1; background: #1E1F22; }
+  .msg.human-msg { background: rgba(35,165,90,0.08); border-left: 2px solid #23A55A; }
+  .live-ai-tag {
+    font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+    background: rgba(56,189,248,0.16); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.35);
+  }
+  .human-tag {
+    font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+    background: rgba(34,197,94,0.2); color: #4ADE80; border: 1px solid rgba(34,197,94,0.45);
+  }
+
+  /* RIGHT PANE */
+  .right-pane {
+    background: var(--bg-side);
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .right-tabs {
+    display: flex; border-bottom: 1px solid var(--border); background: #26282C;
+  }
+  .rtab {
+    flex: 1; padding: 11px 6px; border: none; background: transparent;
+    color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .rtab.active { color: #FFF; border-bottom-color: var(--accent); background: #2E3035; }
+  .right-scroll { flex: 1; overflow-y: auto; padding: 10px; }
+
+  .p-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 10px; margin-bottom: 8px; cursor: pointer;
+  }
+  .p-card:hover { border-color: #6B7280; }
+  .p-card.selected { border-color: var(--accent); background: #282B36; }
+  .p-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .p-name { font-size: 13px; font-weight: 800; }
+  .p-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .p-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    margin-top: 6px; font-size: 11px; color: #D1D5DB;
+  }
+  .meter-row {
+    display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 10.5px; color: var(--text-muted);
+  }
+  .meter-lbl { width: 68px; flex-shrink: 0; }
+  .meter-track { flex: 1; height: 6px; background: #141517; border-radius: 999px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
+  .p-thought {
+    margin-top: 6px; font-size: 11px; font-style: italic; color: #CBD5E1;
+    background: rgba(255,255,255,0.04); padding: 5px 7px; border-radius: 5px;
+  }
+
+  .bug-item {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-left: 3px solid var(--red); border-radius: 7px;
+    padding: 8px 10px; margin-bottom: 8px; font-size: 11.5px;
+  }
+  .bug-item.fixed { border-left-color: var(--green); }
+  .bug-tag {
+    display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px;
+    border-radius: 4px; margin-bottom: 4px;
+  }
+  .bug-tag.fixed { background: rgba(35,165,90,0.2); color: #4ADE80; }
+  .bug-tag.open { background: rgba(242,63,67,0.2); color: #F87171; }
+
+  .video-box {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px; margin-bottom: 10px;
+  }
+  .video-box video { width: 100%; border-radius: 6px; background: #000; }
+
+  /* LIGHTBOX */
+  .lb {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+    display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
+  }
+  .lb.open { display: flex; }
+  .lb img { max-width: 94vw; max-height: 90vh; border-radius: 8px; border: 1px solid #444; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- LEFT SIDEBAR -->
+  <aside class="left-pane">
+    <div class="srv-header">
+      <div class="srv-title">
+        <span>Tu Tien 12-Agent Society</span>
+        <span class="live-pill"><span class="live-dot"></span><span id="srvStatus">LIVE</span></span>
+      </div>
+      <div class="srv-meta" id="srvMeta">
+        Purpur 1.21.11 | Đang tải trạng thái thực tế...
+      </div>
+      <div class="srv-links">
+        <a class="mini-link" href="ke_hoach_vukhi_p2w.html">Kế Hoạch V4</a>
+        <a class="mini-link" href="index.html">Tổng Quan</a>
+        <a class="mini-link" href="warehouse.html">Kho Model</a>
+      </div>
+    </div>
+    <div class="side-scroll">
+      <div class="cat-label">Kênh Hội Thoại Thực Tế</div>
+      <div id="channelList"></div>
+
+      <div class="cat-label" style="margin-top:12px;">Nhóm Đang Tụ Tập / Bàn Luận</div>
+      <div id="groupList"></div>
+    </div>
+  </aside>
+
+  <!-- CENTER PANE -->
+  <main class="center-pane">
+    <div class="top-bar">
+      <div class="top-left">
+        <div class="chan-title" id="activeChanTitle"># tat-ca-kenh</div>
+        <div class="chan-desc" id="activeChanDesc">Theo dõi trực tiếp toàn bộ 12 người chơi AI đang sống, cày, đỏ đen Gacha, giao dịch và mò lỗi trong game.</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button class="qchip act" id="copyShareBtn" onclick="copyShareLink()" style="font-weight:700;padding:4px 10px;">Copy Link Gửi Bạn (Không Cần Tailscale)</button>
+        <div style="font-size:11.5px;color:#949BA4;" id="countdownLabel">Mục tiêu marathon: 16:00 ICT 09/12</div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <input id="searchInput" type="search" placeholder="Tìm nhanh hội thoại, người chơi, vật phẩm hoặc mã lỗi..." oninput="renderFeed()">
+      <button class="chip active" onclick="setMoodFilter('all', this)">Tất Cả</button>
+      <button class="chip" onclick="setMoodFilter('bored', this)">Đang Chán</button>
+      <button class="chip" onclick="setMoodFilter('frustrated', this)">Đang Khó Chịu</button>
+      <button class="chip" onclick="setMoodFilter('gacha_tilt', this)">Đỏ Đen Gacha</button>
+      <button class="chip" onclick="setMoodFilter('bug', this)">Mò Lỗi / Fix</button>
+      <button class="chip" onclick="setMoodFilter('trade', this)">Giao Dịch</button>
+    </div>
+    <div class="feed" id="chatFeed"></div>
+    <div class="typing-bar">
+      <span id="typingIndicator">Đang kết nối luồng SSE trực tiếp tới Purpur 1.21.11 &amp; AI sống...</span>
+      <span id="pollClock">SSE: đang kết nối...</span>
+    </div>
+    <div class="composer-wrap">
+      <div class="composer-top">
+        <div class="id-group">
+          <span>Tên của bạn:</span>
+          <input id="userNameInput" class="id-input" type="text" maxlength="28" value="Chủ Server" onchange="saveIdentity()">
+          <select id="userRoleSelect" class="id-select" onchange="saveIdentity()">
+            <option value="CHỦ SERVER / ADMIN">CHỦ SERVER / ADMIN</option>
+            <option value="NGƯỜI CHƠI THẬT">NGƯỜI CHƠI THẬT</option>
+            <option value="ĐẠI GIA GHÉ THĂM">ĐẠI GIA GHÉ THĂM</option>
+            <option value="QA TESTER LIVE">QA TESTER LIVE</option>
+          </select>
+          <select id="postChannelSelect" class="id-select" title="Kênh gửi tin nhắn">
+            <option value="sanh-chung"># sanh-chung-tu-tien</option>
+            <option value="hoi-dap-tan-thu"># hoi-dap-tan-thu</option>
+            <option value="cho-giao-dich"># cho-giao-dich-mac-ca</option>
+            <option value="do-den-gacha"># tam-ly-do-den-gacha</option>
+            <option value="san-boss-zone"># to-doi-san-boss-24-zone</option>
+            <option value="mo-loi-va-fix"># mo-loi-va-gop-y-ux</option>
+          </select>
+        </div>
+        <span id="liveConnBadge" style="color:#4ADE80;font-weight:700;">CHAT THẬT 2 CHIỀU (WEB &lt;-&gt; AI &lt;-&gt; MINECRAFT)</span>
+      </div>
+      <div class="quick-bar">
+        <button class="qchip" onclick="insertMention('BeTieuNguNgoc')">@BeTieuNguNgoc</button>
+        <button class="qchip" onclick="insertMention('GiaoSuToanHoc')">@GiaoSuToanHoc</button>
+        <button class="qchip" onclick="insertMention('ConBacKhatNuoc')">@ConBacKhatNuoc</button>
+        <button class="qchip" onclick="insertMention('DaiGiaVip3D')">@DaiGiaVip3D</button>
+        <button class="qchip" onclick="insertMention('ConBuonChoDen')">@ConBuonChoDen</button>
+        <button class="qchip" onclick="insertMention('AnhBaChieuTro')">@AnhBaChieuTro</button>
+        <button class="qchip act" onclick="quickSend('@ConBacKhatNuoc quay thêm 1 vé gacha nữa ngay coi nổ không!', 'do-den-gacha')">Ép quay Gacha</button>
+        <button class="qchip act" onclick="quickSend('@AnhBaChieuTro thử bấm Q vứt vũ khí Ô 1 trong game ngay xem khóa 9 lớp có chặn không!', 'mo-loi-va-fix')">Test vứt kiếm Q</button>
+        <button class="qchip act" onclick="quickSend('@BeTieuNguNgoc thử chạy qua Khu 5 đánh quái xem sao em ơi!', 'hoi-dap-tan-thu')">Rủ newbie qua Khu 5</button>
+      </div>
+      <div class="reply-banner" id="replyBanner">
+        <span id="replyBannerText"></span>
+        <button class="reply-cancel" onclick="clearReply()">Hủy</button>
+      </div>
+      <div class="composer-row">
+        <textarea id="chatInput" class="composer-input" rows="1" maxlength="450" placeholder="Nhắn trực tiếp với 12 người chơi AI và máy chủ Minecraft (Enter để gửi, @Tên để gọi đích danh)..." onkeydown="onComposerKey(event)"></textarea>
+        <button id="sendBtn" class="send-btn" onclick="sendLiveChat()">Gửi Live</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANE -->
+  <aside class="right-pane">
+    <div class="right-tabs">
+      <button class="rtab active" onclick="switchRightTab('players', this)">12 Người Chơi</button>
+      <button class="rtab" onclick="switchRightTab('bugs', this)">Lỗi &amp; Vá Live</button>
+      <button class="rtab" onclick="switchRightTab('media', this)">Video 60 FPS</button>
+    </div>
+    <div class="right-scroll" id="rightContent"></div>
+  </aside>
+</div>
+
+<div class="lb" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lbImg" src="" alt="Preview">
+</div>
+
+<script>
+const CHANNELS = [
+  { id: 'all', name: '# tat-ca-kenh', desc: 'Toàn bộ hội thoại trực tiếp từ cả 6 kênh trong hệ sinh thái.' },
+  { id: 'sanh-chung', name: '# sanh-chung-tu-tien', desc: 'Chém gió tự do, khoe đồ 3D Donate, than chán khi cày lặp lại, drama giữa người chơi.' },
+  { id: 'hoi-dap-tan-thu', name: '# hoi-dap-tan-thu', desc: 'Newbie ngơ ngác hỏi cách chơi, cao thủ tính toán công thức chỉ dẫn tận tình.' },
+  { id: 'cho-giao-dich', name: '# cho-giao-dich-mac-ca', desc: 'Mặc cả /trade và /ah, xả lỗ Thảo Dược để gom tiền quay Gacha, cá voi thu mua.' },
+  { id: 'do-den-gacha', name: '# tam-ly-do-den-gacha', desc: 'Quay HexoCrates, hồi hộp 33/36..36/36 Bảo Hiểm, sưu tầm gần đủ mảnh 9/10 nổ cảm xúc.' },
+  { id: 'san-boss-zone', name: '# to-doi-san-boss-24-zone', desc: 'Lập tổ đội 24 Zone OmniMaps, gọi nhau né Boss 3 Phase, đổi bãi khi độ chán tăng cao.' },
+  { id: 'mo-loi-va-fix', name: '# mo-loi-va-gop-y-ux', desc: 'Người chơi soi bug, chê UX khó chịu và nhận phản hồi vá lỗi trực tiếp từ Dev Agent.' }
+];
+
+const API_BASE = (location.hostname === 'salyagent.tail960763.ts.net')
+  ? '/r-9f4c2a8e1b7d/is7mc-tutien-report/api'
+  : 'https://salyagent.tail960763.ts.net:8443/r-9f4c2a8e1b7d/is7mc-tutien-report/api';
+
+let state = { meta: {}, players: [], messages: [], groups: [], bugs: [], media: [] };
+let activeChannel = 'all';
+let activeReply = null;
+let sseConnected = false;
+let sseSource = null;
+let maxMsgId = 0;
+let lastHumanSendTs = 0;
+let apiOnline = false;
+let activeMood = 'all';
+let selectedPlayer = null;
+let activeRightTab = 'players';
+let lastMsgCount = 0;
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function fmtMoney(n) {
+  n = Number(n || 0);
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + 'K';
+  return String(Math.round(n));
+}
+
+function openLb(src) {
+  document.getElementById('lbImg').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function setChannel(cid) {
+  activeChannel = cid;
+  const ch = CHANNELS.find(c => c.id === cid) || CHANNELS[0];
+  document.getElementById('activeChanTitle').textContent = ch.name;
+  document.getElementById('activeChanDesc').textContent = ch.desc;
+  renderSidebar();
+  renderFeed(true);
+}
+
+function setMoodFilter(m, btn) {
+  activeMood = m;
+  document.querySelectorAll('.filter-bar .chip').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderFeed(true);
+}
+
+function switchRightTab(tab, btn) {
+  activeRightTab = tab;
+  document.querySelectorAll('.right-tabs .rtab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderRight();
+}
+
+function selectPlayer(name) {
+  selectedPlayer = (selectedPlayer === name) ? null : name;
+  renderRight();
+  renderFeed(true);
+}
+
+function renderSidebar() {
+  const counts = { all: state.messages.length };
+  for (const m of state.messages) {
+    counts[m.channel] = (counts[m.channel] || 0) + 1;
+  }
+  document.getElementById('channelList').innerHTML = CHANNELS.map(c =>
+    `<button class="chan-btn ${activeChannel === c.id ? 'active' : ''}" onclick="setChannel('${c.id}')">` +
+    `<span>${esc(c.name)}</span><span class="chan-count">${counts[c.id] || 0}</span></button>`
+  ).join('');
+
+  const groups = state.groups || [];
+  document.getElementById('groupList').innerHTML = groups.length ? groups.map(g =>
+    `<div class="group-card"><div class="group-title">${esc(g.title)}</div>` +
+    `<div class="group-members"><strong>Thành viên:</strong> ${esc((g.members || []).join(', '))}<br>` +
+    `<span>${esc(g.activity || '')}</span></div></div>`
+  ).join('') : '<div class="group-card"><div class="group-members">Đang hình thành các nhóm chơi mới...</div></div>';
+}
+
+function renderFeed(forceScroll = false) {
+  const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+  const feed = document.getElementById('chatFeed');
+  const nearBottom = forceScroll || (feed.scrollHeight - feed.scrollTop - feed.clientHeight < 120);
+
+  const filtered = (state.messages || []).filter(m => {
+    if (activeChannel !== 'all' && m.channel !== activeChannel) return false;
+    if (selectedPlayer && m.author !== selectedPlayer && !(m.text || '').includes(selectedPlayer)) return false;
+    if (activeMood !== 'all') {
+      if (activeMood === 'bug' && m.channel !== 'mo-loi-va-fix' && m.embed_type !== 'bug' && m.embed_type !== 'fix') return false;
+      else if (activeMood === 'trade' && m.channel !== 'cho-giao-dich' && m.embed_type !== 'trade') return false;
+      else if (activeMood !== 'bug' && activeMood !== 'trade' && m.mood_tag !== activeMood) return false;
+    }
+    if (q) {
+      const hay = `${m.author} ${m.role_label} ${m.text} ${m.embed_title || ''} ${m.embed_text || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    feed.innerHTML = '<div style="color:#949BA4;font-size:13px;padding:24px;text-align:center;">Chưa có tin nhắn khớp bộ lọc hiện tại.</div>';
+    return;
+  }
+
+  feed.innerHTML = filtered.slice(-160).map(m => {
+    const col = m.color || '#5865F2';
+    const initials = (m.initials || (m.author || '??').slice(0, 2)).toUpperCase();
+    const replyHtml = m.reply_to ? `<div class="reply-ref">Trả lời <strong>@${esc(m.reply_to.author)}</strong>: ${esc(m.reply_to.snippet)}</div>` : '';
+    const embedHtml = (m.embed_title || m.embed_text || m.image_url) ? (
+      `<div class="embed-card ${esc(m.embed_type || '')}">` +
+      (m.embed_title ? `<div class="embed-title">${esc(m.embed_title)}</div>` : '') +
+      (m.embed_text ? `<div>${esc(m.embed_text)}</div>` : '') +
+      (m.image_url ? `<img class="embed-img" src="${esc(m.image_url)}" alt="In-game proof" onclick="openLb('${esc(m.image_url)}')">` : '') +
+      `</div>`
+    ) : '';
+    const moodHtml = m.mood_label ? `<span class="mood-pill">${esc(m.mood_label)}</span>` : '';
+    const chBadge = activeChannel === 'all' ? `<span class="mood-pill">#${esc(m.channel)}</span>` : '';
+    const srcBadge = m.is_human
+      ? '<span class="human-tag">NGƯỜI THẬT</span>'
+      : (m.is_live_ai ? '<span class="live-ai-tag">AI LIVE</span>' : '');
+    const safeAuthAttr = esc(m.author).replace(/'/g, '&#39;');
+    const safeSnipAttr = esc((m.text || '').slice(0, 75)).replace(/'/g, '&#39;');
+    const safeChAttr = esc(m.channel || 'sanh-chung').replace(/'/g, '&#39;');
+    return (
+      `<div class="msg ${m.is_human ? 'human-msg' : ''}">` +
+      `<div class="avatar" style="background:${esc(col)};">${esc(initials)}</div>` +
+      `<div class="msg-body">` +
+      `<div class="msg-head">` +
+      `<span class="msg-author" style="color:${esc(col)};" onclick="selectPlayer('${safeAuthAttr}')">${esc(m.author)}</span>` +
+      `<span class="role-badge" style="background:${esc(col)}26;color:${esc(col)};border:1px solid ${esc(col)}55;">${esc(m.role_label || 'Player')}</span>` +
+      `${srcBadge}${moodHtml}${chBadge}<span class="msg-time">${esc(m.time_ict || '')}</span>` +
+      `<button class="reply-btn" onclick="startReply('${safeAuthAttr}','${safeSnipAttr}','${safeChAttr}')">Trả lời</button>` +
+      `</div>${replyHtml}<div class="msg-text">${esc(m.text)}</div>${embedHtml}` +
+      `</div></div>`
+    );
+  }).join('');
+
+  if (nearBottom) {
+    feed.scrollTop = feed.scrollHeight;
+  }
+}
+
+function renderRight() {
+  const el = document.getElementById('rightContent');
+  if (activeRightTab === 'players') {
+    const players = state.players || [];
+    el.innerHTML = players.map(p => {
+      const sel = selectedPlayer === p.name ? 'selected' : '';
+      return (
+        `<div class="p-card ${sel}" onclick="selectPlayer('${esc(p.name)}')">` +
+        `<div class="p-top">` +
+        `<span class="p-name" style="color:${esc(p.color || '#FFF')};">${esc(p.name)}</span>` +
+        `<span class="role-badge" style="background:${esc(p.color || '#5865F2')}25;color:${esc(p.color || '#FFF')};">${esc(p.archetype)}</span>` +
+        `</div>` +
+        `<div class="p-sub">${esc(p.class_name)} | ${esc(p.zone_label)} | ${p.online ? 'ONLINE IN-GAME' : 'RECONNECTING'}</div>` +
+        `<div class="p-stats">` +
+        `<span>NL: <strong>${fmtMoney(p.vault_money)}</strong></span>` +
+        `<span>TN: <strong>${Number(p.tien_ngoc || 0).toLocaleString()}</strong></span>` +
+        `<span>VK: <strong>Lv.${p.weapon_lv || 1} (${p.enchants || 0}E)</strong></span>` +
+        `<span>Pity: <strong>${p.pity || 0}/36</strong> | Mảnh: <strong>${p.shards || 0}/10</strong></span>` +
+        `</div>` +
+        `<div class="p-sub" style="margin-top:4px;">Skin: <strong style="color:#FDE68A;">${esc(p.skin_name || 'Mặc Định')}</strong></div>` +
+        `<div class="meter-row"><span class="meter-lbl">Độ chán</span><div class="meter-track"><div class="meter-fill" style="width:${p.boredom || 0}%;background:#F59E0B;"></div></div><span>${p.boredom || 0}%</span></div>` +
+        `<div class="meter-row"><span class="meter-lbl">Khó chịu</span><div class="meter-track"><div class="meter-fill" style="width:${p.frustration || 0}%;background:#EF4444;"></div></div><span>${p.frustration || 0}%</span></div>` +
+        `<div class="meter-row"><span class="meter-lbl">Đỏ đen</span><div class="meter-track"><div class="meter-fill" style="width:${p.gambling_tilt || 0}%;background:#A855F7;"></div></div><span>${p.gambling_tilt || 0}%</span></div>` +
+        `<div class="meter-row"><span class="meter-lbl">Hứng khởi</span><div class="meter-track"><div class="meter-fill" style="width:${p.dopamine || 0}%;background:#22C55E;"></div></div><span>${p.dopamine || 0}%</span></div>` +
+        `<div class="p-thought">"${esc(p.thought || 'Đang khám phá máy chủ...')}"</div>` +
+        `</div>`
+      );
+    }).join('');
+  } else if (activeRightTab === 'bugs') {
+    const bugs = state.bugs || [];
+    el.innerHTML = bugs.length ? bugs.map(b => {
+      const isFix = b.status === 'FIXED';
+      return (
+        `<div class="bug-item ${isFix ? 'fixed' : ''}">` +
+        `<span class="bug-tag ${isFix ? 'fixed' : 'open'}">${esc(b.id)} - ${isFix ? 'ĐÃ VÁ LIVE' : 'ĐANG XỬ LÝ'}</span>` +
+        `<div style="font-weight:700;color:#FFF;margin-bottom:3px;">${esc(b.title)}</div>` +
+        `<div style="color:#CBD5E1;margin-bottom:3px;"><strong>Phát hiện bởi:</strong> ${esc(b.reporter)}</div>` +
+        `<div style="color:#949BA4;">${esc(b.detail)}</div>` +
+        (b.fix_note ? `<div style="color:#4ADE80;margin-top:4px;"><strong>Bản vá:</strong> ${esc(b.fix_note)}</div>` : '') +
+        `</div>`
+      );
+    }).join('') : '<div style="color:#949BA4;font-size:12px;">Chưa ghi nhận lỗi mới.</div>';
+  } else {
+    const hasVid = (state.meta && state.meta.video_ready);
+    let html = '';
+    if (hasVid) {
+      html += (
+        `<div class="video-box">` +
+        `<div style="font-weight:800;font-size:12.5px;margin-bottom:6px;">Video Chơi Thật 60 FPS (RTX 3060 NVENC + Audio)</div>` +
+        `<video controls preload="metadata" poster="media/qa/v4_live_08_dokiep_lightning.png" src="media/qa/tutien_v4_human_gameplay_60fps.mp4"></video>` +
+        `</div>`
+      );
+    } else {
+      html += `<div class="video-box"><div style="font-size:12px;color:#CBD5E1;">Agent quay phim RTX 3060 đang ghi hình trực tiếp quá trình chơi 60 FPS; video sẽ tự xuất hiện tại đây ngay khi render xong.</div></div>`;
+    }
+    const shots = state.media || [];
+    html += shots.map(s =>
+      `<div class="video-box"><div style="font-size:11.5px;font-weight:700;margin-bottom:5px;">${esc(s.caption)}</div>` +
+      `<img src="${esc(s.url)}" alt="${esc(s.caption)}" style="width:100%;border-radius:5px;cursor:pointer;" onclick="openLb('${esc(s.url)}')"></div>`
+    ).join('');
+    el.innerHTML = html;
+  }
+}
+
+function updateCountdown() {
+  const target = Date.parse('2026-12-09T09:00:00Z'); // 16:00 ICT
+  const diff = Math.max(0, target - Date.now());
+  const hrs = Math.floor(diff / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  const el = document.getElementById('countdownLabel');
+  if (el) {
+    el.textContent = diff > 0
+      ? `Chạy liên tục tới 16:00 ICT 09/12 (còn ${String(hrs).padStart(2,'0')}g ${String(mins).padStart(2,'0')}p ${String(secs).padStart(2,'0')}s)`
+      : 'Đã hoàn tất phiên chạy tới 16:00 ICT 09/12';
+  }
+}
+
+function loadIdentity() {
+  try {
+    const n = localStorage.getItem('tutien_live_name');
+    const r = localStorage.getItem('tutien_live_role');
+    if (n) document.getElementById('userNameInput').value = n;
+    if (r) document.getElementById('userRoleSelect').value = r;
+  } catch (e) {}
+}
+
+function saveIdentity() {
+  try {
+    localStorage.setItem('tutien_live_name', document.getElementById('userNameInput').value.trim() || 'Chủ Server');
+    localStorage.setItem('tutien_live_role', document.getElementById('userRoleSelect').value);
+  } catch (e) {}
+}
+
+function insertMention(name) {
+  const inp = document.getElementById('chatInput');
+  const cur = inp.value;
+  inp.value = (cur && !cur.endsWith(' ') ? cur + ' ' : cur) + '@' + name + ' ';
+  inp.focus();
+}
+
+function startReply(author, snippet, channel) {
+  activeReply = { author, snippet };
+  document.getElementById('replyBannerText').textContent = `Đang trả lời @${author}: "${snippet}"`;
+  document.getElementById('replyBanner').classList.add('open');
+  const sel = document.getElementById('postChannelSelect');
+  if (sel && channel) sel.value = channel;
+  document.getElementById('chatInput').focus();
+}
+
+function clearReply() {
+  activeReply = null;
+  document.getElementById('replyBanner').classList.remove('open');
+}
+
+function onComposerKey(ev) {
+  if (ev.key === 'Enter' && !ev.shiftKey) {
+    ev.preventDefault();
+    sendLiveChat();
+  }
+}
+
+async function quickSend(text, ch) {
+  const sel = document.getElementById('postChannelSelect');
+  if (sel && ch) sel.value = ch;
+  document.getElementById('chatInput').value = text;
+  await sendLiveChat();
+}
+
+function copyShareLink() {
+  const url = 'https://omnisamp.github.io/tutien-plan/discord_live.html';
+  const btn = document.getElementById('copyShareBtn');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => {
+      if (btn) {
+        btn.textContent = 'Đã copy link công khai!';
+        setTimeout(() => { btn.textContent = 'Copy Link Gửi Bạn (Không Cần Tailscale)'; }, 2200);
+      }
+    }).catch(() => { prompt('Copy link công khai gửi bạn bè:', url); });
+  } else {
+    prompt('Copy link công khai gửi bạn bè:', url);
+  }
+}
+
+function mergeMessages(incoming, forceScroll = false) {
+  if (!Array.isArray(incoming) || !incoming.length) return false;
+  const map = new Map();
+  for (const m of (state.messages || [])) {
+    if (m && m.id != null) map.set(m.id, m);
+  }
+  let added = 0;
+  for (const m of incoming) {
+    if (!m || m.id == null) continue;
+    if (!map.has(m.id)) added++;
+    map.set(m.id, m);
+    if (m.id > maxMsgId) maxMsgId = m.id;
+  }
+  if (added === 0 && !forceScroll) return false;
+  state.messages = Array.from(map.values()).sort((a, b) => (a.id || 0) - (b.id || 0)).slice(-360);
+  const autoScroll = forceScroll || (Date.now() - lastHumanSendTs < 35000);
+  renderSidebar();
+  renderFeed(autoScroll);
+  lastMsgCount = state.messages.length;
+  return true;
+}
+
+async function sendLiveChat() {
+  const inp = document.getElementById('chatInput');
+  const btn = document.getElementById('sendBtn');
+  const txt = (inp.value || '').trim();
+  if (!txt) return;
+  const author = (document.getElementById('userNameInput').value || 'Chủ Server').trim();
+  const role_label = document.getElementById('userRoleSelect').value || 'CHỦ SERVER / ADMIN';
+  const ch = (activeChannel !== 'all') ? activeChannel : (document.getElementById('postChannelSelect').value || 'sanh-chung');
+
+  // Ensure user's own message and incoming AI reply are never hidden by an old filter
+  if (selectedPlayer || activeMood !== 'all') {
+    selectedPlayer = null;
+    activeMood = 'all';
+    document.querySelectorAll('.chip').forEach((c, idx) => c.classList.toggle('active', idx === 0));
+  }
+  lastHumanSendTs = Date.now();
+
+  btn.disabled = true;
+  btn.textContent = 'Đang gửi...';
+  try {
+    const resp = await fetch(API_BASE + '/chat', {
+      method: 'POST',
+      mode: 'cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ author, role_label, channel: ch, text: txt, reply_to: activeReply }),
+    });
+    const res = await resp.json();
+    if (!resp.ok || !res.ok) {
+      alert(res.error || 'Không gửi được tin nhắn, thử lại sau vài giây.');
+    } else {
+      apiOnline = true;
+      inp.value = '';
+      clearReply();
+      if (res.message) {
+        mergeMessages([res.message], true);
+      }
+      if (res.responding_actors && res.responding_actors.length) {
+        updateTypingUI(res.responding_actors, ch, `${res.responding_actors.join(', ')} đang suy nghĩ & trả lời trực tiếp cho bạn...`);
+      }
+      setTimeout(pollLiveDelta, 1200);
+      setTimeout(pollLiveDelta, 3500);
+      setTimeout(pollLiveDelta, 6500);
+    }
+  } catch (e) {
+    alert('Không kết nối được máy chủ Chat Live (HTTPS). Vui lòng thử lại sau 2 giây.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Gửi Live';
+    inp.focus();
+  }
+}
+
+function updateTypingUI(actors, channel, hint) {
+  const el = document.getElementById('typingIndicator');
+  if (!el) return;
+  if (actors && actors.length) {
+    el.className = 'typing-active';
+    el.textContent = `${actors.join(', ')} đang nhập tin nhắn trực tiếp vào #${channel || 'sanh-chung'}...`;
+  } else {
+    el.className = '';
+    el.textContent = hint || '12 người chơi AI đang sống tự do trong thế giới Tu Tiên...';
+  }
+}
+
+function applyMetaHeader(meta) {
+  if (!meta) return;
+  const modeLbl = sseConnected ? 'LIVE SSE' : (apiOnline ? 'LIVE API' : 'SYNC');
+  document.getElementById('srvStatus').textContent = meta.server_online ? modeLbl : 'BOOT';
+  document.getElementById('srvMeta').innerHTML =
+    `Purpur 1.21.11 | TPS: <strong>${esc(meta.tps || '20.0')}</strong> | In-Game: <strong>${meta.online_players || 0}/12</strong> | Xem live: <strong>${Math.max(1, meta.sse_clients || 1)}</strong><br>` +
+    `Giao dịch: <strong>${meta.total_trades || 0}</strong> | Gacha: <strong>${meta.total_gacha_rolls || 0}</strong> | Lỗi đã vá: <strong>${meta.bugs_fixed || 0}</strong>`;
+  updateTypingUI(meta.typing_actors || [], meta.typing_channel || 'sanh-chung', meta.typing_hint);
+  document.getElementById('pollClock').textContent = (sseConnected ? 'SSE Real-Time | ' : (apiOnline ? 'Live Delta 1.8s | ' : 'Offline Cache | ')) + (meta.updated_ict || '--:--:-- ICT');
+}
+
+function connectSSE() {
+  if (sseSource) {
+    try { sseSource.close(); } catch (e) {}
+  }
+  try {
+    sseSource = new EventSource(API_BASE + '/stream');
+    sseSource.addEventListener('connected', () => {
+      sseConnected = true;
+      apiOnline = true;
+      pollLiveDelta();
+    });
+    sseSource.addEventListener('message', (ev) => {
+      sseConnected = true;
+      apiOnline = true;
+      const msg = JSON.parse(ev.data);
+      mergeMessages([msg], false);
+    });
+    sseSource.addEventListener('typing', (ev) => {
+      const t = JSON.parse(ev.data);
+      updateTypingUI(t.actors || [], t.channel, t.hint);
+    });
+    sseSource.addEventListener('meta', (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.meta) state.meta = m.meta;
+      if (m.players) state.players = m.players;
+      if (m.bugs) state.bugs = m.bugs;
+      applyMetaHeader(state.meta);
+      renderRight();
+    });
+    sseSource.onerror = () => {
+      sseConnected = false;
+    };
+  } catch (e) {
+    sseConnected = false;
+  }
+}
+
+async function pollLiveDelta() {
+  try {
+    const resp = await fetch(API_BASE + '/poll?since=' + maxMsgId + '&t=' + Date.now(), { cache: 'no-store', mode: 'cors' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    apiOnline = true;
+    if (data.meta) state.meta = data.meta;
+    if (data.players) state.players = data.players;
+    if (data.bugs) state.bugs = data.bugs;
+    if (data.groups) state.groups = data.groups;
+    if (data.media) state.media = data.media;
+    applyMetaHeader(state.meta || {});
+    if (data.full && Array.isArray(data.messages)) {
+      mergeMessages(data.messages, maxMsgId === 0);
+    } else if (Array.isArray(data.new_messages) && data.new_messages.length) {
+      mergeMessages(data.new_messages, false);
+    }
+    renderRight();
+  } catch (e) {
+    // Only fall back to static feed.json on cold start if live API is unreachable (NEVER overwrite live messages!)
+    if (!apiOnline && maxMsgId === 0) {
+      try {
+        const r2 = await fetch('live_state/feed.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!r2.ok) return;
+        const d2 = await r2.json();
+        if (d2.meta) state.meta = d2.meta;
+        if (d2.players) state.players = d2.players;
+        if (d2.bugs) state.bugs = d2.bugs;
+        if (d2.groups) state.groups = d2.groups;
+        if (d2.media) state.media = d2.media;
+        applyMetaHeader(state.meta || {});
+        if (Array.isArray(d2.messages)) mergeMessages(d2.messages, true);
+        renderRight();
+      } catch (_) {}
+    }
+  }
+}
+
+// Keep postChannelSelect synced when user clicks a specific channel
+const _origSelectChannel = selectChannel;
+selectChannel = function(id) {
+  _origSelectChannel(id);
+  const sel = document.getElementById('postChannelSelect');
+  if (sel && id !== 'all') sel.value = id;
+};
+
+loadIdentity();
+setInterval(updateCountdown, 1000);
+setInterval(pollLiveDelta, 1800);
+updateCountdown();
+pollLiveDelta();
+connectSSE();
+</script>
+</body>
+</html>

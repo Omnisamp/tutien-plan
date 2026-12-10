@@ -1,0 +1,53 @@
+# Kênh Báo Cáo Plugin: InteractiveChat (server1_7943d656)
+
+- **Mã kênh (Unit ID)**: `interactivechat`
+- **Loại**: `plugin_dir_and_jar` | **JAR**: `InteractiveChat-2026.1.0.0.jar`
+- **Nhóm chức năng**: Chat tương tác, khoe vật phẩm và mở rộng giao tiếp (Interactive Chat & Item Display)
+- **Trạng thái**: Cài đặt sẵn và đang bật gần như toàn bộ tính năng mặc định, nhưng chưa được Việt hóa, chưa tinh chỉnh chống spam/bảo mật và có vài điểm lệch cấu hình với hệ thống xung quanh (BungeeCord, lệnh /pay, CommandsToParse).
+
+## 1. Vai Trò & Tóm Tắt
+InteractiveChat (InteractiveChat-2026.1.0.0.jar) là plugin xử lý chat tương tác trên server Purpur 1.21.11, bổ sung tính năng khoe vật phẩm, túi đồ, rương Ender, nhắc tên (@mention), hover thông tin người chơi và các placeholder tùy biến vào luồng chat đang được LPC định dạng. Qua kiểm tra dữ liệu thực tế, plugin đang chạy ở trạng thái cấu hình mặc định gần như nguyên bản từ tác giả (tiếng Anh 100%, chưa Việt hóa và chưa tùy biến theo chủ đề Tu Tiên).
+
+## 2. Dùng Cho Việc Gì Trong Gameplay
+Trong gameplay server Tu Tiên / MMORPG Cultivation, InteractiveChat đóng vai trò hạ tầng giao tiếp xã hội và giao dịch: cho phép tu sĩ khoe nhanh pháp bảo, trang bị, nguyên liệu luyện khí ([item]), túi đồ ([inv]) hoặc rương chứa ([ender]) trực tiếp lên kênh chat để khoe chiến lợi phẩm, hỏi giá hoặc giao dịch với người chơi khác. Đồng thời, plugin hỗ trợ tag gọi đồng đội (@tên) kèm cảnh báo Title, BossBar, âm thanh khi cần tập hợp đánh boss, tham gia bang hội hoặc chia sẻ tọa độ ([pos]), số dư ([money]) và gửi tin nhắn riêng nhanh qua cú click vào tên trong khung chat.
+
+## 3. Tính Năng & Cấu Hình Thực Tế Đang Chạy
+- Phiên bản và lưu trữ: ConfigVersion 2026.1.0.0, chạy pool xử lý bất đồng bộ AsyncChatThreadPoolExecutorCoreSize 8 và MaxSize 16, Updater tắt (false), lưu dữ liệu bằng SQLITE (tệp .db trong thư mục plugin, phần MYSQL trong storage.yml không kích hoạt).
+- Xử lý gói tin chat 1.21.11: Bật ForceUnsignedChatPackets: true, ForceUnsignedChatCommandPackets: true, HideServerUnsignedStatus: true, PacketsToListen.Chat: true, PacketsToListen.Title: false, UsePaperModernChatEvent: false, giới hạn chuỗi ItemTagMaxLength 30767 và PacketStringMaxLength 32767.
+- Khoe vật phẩm cầm tay ([item] hoặc [i]): Đang bật (Enabled: true), Cooldown 0 giây, cho phép khoe cả tay không (AllowAir: true), hiển thị dạng [{Item} x{Amount}] hoặc [{Item}], hỗ trợ hover tooltip và bấm mở GUI xem chi tiết (tiêu đề %player_name%'s Item, viền BLACK_STAINED_GLASS_PANE và WHITE_STAINED_GLASS_PANE), bật PreviewMaps: true và HoverableItemsTranslation: true (tiêu đề Item Preview, lưu tạm 5 phút).
+- Khoe túi đồ ([inv] hoặc [inventory]): Đang bật (Enabled: true), Cooldown 0 giây, Layout mặc định 0, tiêu đề GUI %player_name%'s Inventory, hiển thị đầu người chơi (%player_name%) cùng viền kính đen trắng, hover hiển thị Click to view!.
+- Khoe rương Ender ([ender] hoặc [e]): Đang bật (Enabled: true), Cooldown 0 giây, tiêu đề GUI %player_name%'s Ender Chest, hover hiển thị Click to view!, tiêu đề xem hộp chứa bên trong (Shulker/Container) là Container Contents.
+- Hệ thống nhắc tên (Mention): Đang bật với tiền tố @ (MentionPrefix: '@'), MentionCooldown 3 giây, không tắt @here và @everyone (DisableHere: false, DisableEveryone: false). Khi bị nhắc sẽ phát âm thanh ENTITY_EXPERIENCE_ORB_PICKUP, hiện Title Mentioned trong 1.5 giây, Subtitle tên người nhắc, Toast thông báo và BossBar màu YELLOW kiểu PROGRESS trong 6.0 giây.
+- Tương tác tên người chơi trong chat: Bật UsePlayerNameInteraction: true (ghi đè cả HoverEvent và ClickEvent gốc, phân biệt chữ hoa thường CaseSensitive: true). Khi trỏ chuột vào tên sẽ hiện World (%player_world%), Biome (%player_biome_capitalized%), Health (%player_health_rounded%/%player_max_health_rounded%), Ping (%player_colored_ping% ms). Khi bấm vào tên sẽ gợi ý lệnh /msg %player_name% .
+- 7 CustomPlaceholders đang bật nguyên bản mặc định: [money] hoặc [m] (hiện số dư %vault_eco_balance_commas% và gợi ý /pay %player_name% ), [loohpjames] (thay thành LoohpJames và mở link https://loohpjames.com), [gametime] (%player_world_time_24%), [match:<Text>] (bấm chạy lệnh /me $1), [time] (%server_time_dd/MM/yyyy HH:mm:ss zzz%), [pos] (tọa độ World, X, Y, Z), [ping] (%player_colored_ping% ms).
+- Tùy chọn khác đang tắt hoặc để mặc định: AllowRGBTags: false, AllowFontTags: false, Commands.Enabled: false (chưa bật hiển thị lệnh bấm được theo mẫu [{Command}]), TranslateAltColorCode rỗng, CommandsToParse rỗng [], MessagesToIgnore chỉ lọc mẫu .*\[.*IGNORE.*\].*, Language để en_us kèm file lang/languages/en_us.json và lang/hashes.json.
+
+## 4. Lệnh & Quyền Chính
+- Dữ liệu descriptor từ file InteractiveChat-2026.1.0.0.jar bị lỗi giải nén (unpack requires a buffer of 32 bytes), nên danh sách lệnh và quyền đầy đủ trong plugin.yml không đọc trực tiếp được từ bản trích xuất JAR.
+- Lệnh được ghi nhận trực tiếp trong config.yml: /ic events (mở menu các tin nhắn chat tương tác gần đây cho người chơi Floodgate/Bedrock), /msg %player_name% (được gắn vào sự kiện Click vào tên người chơi trong chat), /pay %player_name% (được gắn vào sự kiện Click của placeholder [money]), /me $1 (được gắn vào sự kiện Click của placeholder mẫu [match:<Text>]).
+- Quyền được ghi nhận trong cấu hình: UseCustomPlaceholderPermissions đang đặt là false. Theo chú thích trong config.yml, nếu bật true thì từng custom placeholder sẽ kiểm tra quyền dạng interactivechat.module.custom.1 (tương ứng số thứ tự). Quyền chi tiết thực tế trên LuckPerms cần kiểm tra thêm trong cơ sở dữ liệu LuckPerms.
+
+## 5. Chi Tiết Vật Phẩm / Rương / Menu / Dữ Liệu Cấu Hình
+- Không có vật phẩm tu tiên, rương gacha, tỷ lệ rơi, shop, quái hay thế giới riêng được tạo trong plugin này. Các thành phần hiển thị/menu thực tế ghi nhận trong config.yml gồm:
+- Menu GUI [item] (%player_name%'s Item) và Item Preview: khung viền sử dụng BLACK_STAINED_GLASS_PANE (Primary) và WHITE_STAINED_GLASS_PANE (Secondary), thời gian tồn tại liên kết xem là 5 phút trước khi báo InvExpired.
+- Menu GUI [inv] (%player_name%'s Inventory): sử dụng Layout 0, ô đầu người chơi đặt tên &e%player_name%, khung viền BLACK_STAINED_GLASS_PANE và WHITE_STAINED_GLASS_PANE.
+- Menu GUI [ender] (%player_name%'s Ender Chest) và menu xem vật chứa phụ bên trong (Container Contents).
+- Menu Bedrock (BedrockEventsMenu cho Floodgate): tiêu đề Recent Chat Messages, nội dung Select Message, nút Run Suggested Command.
+- Các từ khóa placeholder có thể dùng trong chat: [item] hoặc [i], [inv] hoặc [inventory], [ender] hoặc [e], [money] hoặc [m], [loohpjames], [gametime], [match:<Text>], [time], [pos], [ping]. Không có danh sách rương, tỷ lệ hay shop nào khác trong dữ liệu cấu hình.
+
+## 6. Liên Kết Hệ Sinh Thái Plugin
+- LPC (chat-format): LPC định dạng khung chat tổng thể gồm cảnh giới Tu Tiên (%tutien_realm_name%), prefix, tên, tag (%deluxetags_tag%) và nội dung {message}. InteractiveChat can thiệp lớp gói tin (Chat: HIGH) để biến các từ khóa trong {message} thành nội dung tương tác.
+- PlaceholderAPI và Vault: Dùng để phân giải các biến người chơi (%player_world%, %player_biome_capitalized%, %player_health_rounded%, %player_colored_ping%, %player_x%, %player_y%, %player_z%), thời gian (%server_time_...%), tiền tố (%vault_prefix%) trong TabCompletion.PlayerNameToolTip và số dư (%vault_eco_balance_commas%).
+- Essentials: Sử dụng UseEssentialsNicknames: true để nhận diện biệt danh khi tag hoặc hiển thị, đồng thời gắn hành động click tên người chơi tới lệnh nhắn tin riêng /msg %player_name% .
+- ProtocolLib: Làm nền tảng bắt và chỉnh sửa gói tin chat cũng như gỡ chữ ký tin nhắn trên Purpur 1.21.11 (ForceUnsignedChatPackets: true khớp với server.properties đang đặt enforce-secure-profile=false).
+- Floodgate (Geyser/Bedrock): Hỗ trợ người chơi Bedrock không hover/click trực tiếp trên khung chat bằng giao diện BedrockEventsMenu qua lệnh /ic events.
+- Hệ sinh thái vật phẩm RPG (MMOItems, Nexo, TuTienForge, LeDatTooltips, LeDatPrettyEnchants): Các vật phẩm tu tiên tùy biến cầm trên tay hoặc nằm trong Inventory/EnderChest sẽ được truyền nguyên dữ liệu hiển thị qua GUI xem thử khi người chơi gõ [item], [inv], [ender].
+
+## 7. Đánh Giá Kỹ Thuật, Rủi Ro & Tồn Đọng
+- Toàn bộ cấu hình vẫn ở dạng mặc định tiếng Anh: tất cả tin nhắn hệ thống, tiêu đề GUI (%player_name%'s Item, Inventory, Ender Chest, Item Preview), mô tả placeholder và tên từ khóa đều là tiếng Anh. Placeholder quảng bá tác giả [loohpjames] (trỏ tới https://loohpjames.com) vẫn đang bật và chưa được dọn bỏ hoặc thay bằng kênh thông tin của server.
+- Rủi ro spam và quá tải gói tin từ cấu hình không giới hạn: MaxPlaceholders đặt là -1 (không giới hạn số lượng trong một tin nhắn), UniversalCooldown bằng 0 và Cooldown của toàn bộ [item], [inv], [ender], [money], [pos], [ping] đều bằng 0. Kết hợp EmptyItemSettings.AllowAir: true và DisableEveryone/DisableHere: false, người chơi có thể spam hàng loạt [inv]/[ender] chứa nhiều vật phẩm NBT nặng từ MMOItems/Nexo hoặc spam tag @everyone/@here nếu không bị chặn bằng quyền bên LuckPerms.
+- Lệch cấu hình mạng Proxy (BungeeCord): File spigot.yml của server đang bật bungeecord: true (và server có cài plugin BungeeGuard), nhưng InteractiveChat/config.yml lại đặt Settings.Bungeecord: false. Nếu hệ thống có nhiều server con chat liên thông qua proxy, người chơi ở server khác sẽ không bấm xem được [item]/[inv] do thiếu đồng bộ plugin messaging qua proxy.
+- Xung đột lệnh /pay ở placeholder [money]: CustomPlaceholders.'1' cấu hình sự kiện Click là SUGGEST_COMMAND '/pay %player_name% ', nhưng kiểm tra thực tế tại plugins/Essentials/config.yml cho thấy lệnh pay, balance, eco đã bị đưa vào danh sách disabled-commands và commands.yml không ánh xạ lệnh /pay (PlayerPoints dùng /points pay). Người chơi bấm vào [money] có thể nhận lệnh không hoạt động nếu không có plugin kinh tế Vault khác cung cấp /pay.
+- Chưa phân tích placeholder trong tin nhắn riêng và kênh phụ: Settings.CommandsToParse đang là danh sách rỗng [], nên người chơi dùng /msg, /tell, /r hoặc lệnh chat bang hội (BangHoi) sẽ không phân giải được [item], [inv], [pos].
+- Lưu ý về JAR descriptor và PlaceholderAPI: Metadata trong InteractiveChat-2026.1.0.0.jar không giải nén được do lỗi unpack buffer 32 bytes khi quét tự động. Đồng thời, các placeholder %player_*%, %vault_*%, %server_time_*% phụ thuộc hoàn toàn vào việc các expansion tương ứng của PlaceholderAPI đã được tải đầy đủ trên server vận hành thực tế.
+- Cần xem xét rủi ro lệnh từ [match:<Text>]: CustomPlaceholders.'4' có Click.Action là RUN_COMMAND '/me $1' và UseCustomPlaceholderPermissions đang đặt false. Nên tắt hoặc xóa các placeholder mẫu mặc định ([loohpjames], [match:<Text>]) và siết quyền/cooldown trước khi mở chính thức.
